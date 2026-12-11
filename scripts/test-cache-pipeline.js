@@ -1138,6 +1138,27 @@ const mainUtilsText = new TextDecoder().decode(mainUtilsSrc);
 assert(!mainUtilsText.includes('_isDestroyed'), 'mainUtils does not use _isDestroyed anti-pattern');
 assert(mainUtilsText.includes('if (!actor)\n        return;'), 'mainUtils handles null actor cleanly');
 
+// 25. GNOME Shell 51 lock-screen API shims
+print('\n[25] Testing GNOME Shell 51 compatibility shims:');
+const metadata = JSON.parse(new TextDecoder().decode(Gio.File.new_for_path('metadata.json').load_contents(null)[1]));
+assert(metadata['shell-version'].includes('51'), 'metadata.json declares shell version 51');
+assert(metadata['shell-version'].includes('46') && metadata['shell-version'].includes('50'), 'metadata.json keeps shells 46 through 50');
+
+assert(wackClockText.includes('selectAuthHint(hint)'), 'WackClock implements GNOME 51 selectAuthHint');
+
+const layoutText = new TextDecoder().decode(Gio.File.new_for_path('src/main/layoutManager.js').load_contents(null)[1]);
+assert(layoutText.includes('bottomButtonGroup'), 'WackLayout allocates the GNOME 51 bottom button group');
+assert(layoutText.includes('authIndicatorButton'), 'WackLayout allocates the GNOME 51 auth indicator');
+
+const extensionText = new TextDecoder().decode(Gio.File.new_for_path('extension.js').load_contents(null)[1]);
+assert(extensionText.includes('_stackClockRetargeted'), 'extension retargets UnlockStack._clock on GNOME 51');
+
+assert(passwordFieldText.includes('_entryArea'), 'password shake follows the GNOME 51 entry-area wiggle');
+
+const gdmUtilsText = new TextDecoder().decode(Gio.File.new_for_path('src/pro/gdmUtils.js').load_contents(null)[1]);
+assert(gdmUtilsText.includes('getSessionMenuButton'), 'GDM resolves _authMenuButton when _sessionMenuButton is gone');
+assert(gdmUtilsText.includes('closeMenu'), 'GDM closes the GNOME 51 auth menu via closeMenu()');
+
 print(`\n========================================`);
 print(`Test Results: ${passed} Passed, ${failed} Failed`);
 print(`========================================\n`);

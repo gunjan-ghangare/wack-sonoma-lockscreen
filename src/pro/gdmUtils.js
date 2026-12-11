@@ -18,14 +18,35 @@ export function _setActorVisible(actor, visible, opacity) {
 }
 
 /**
- * Resolves a wallpaper URI accessible by the GDM greeter (running as user 'gdm').
- * In GDM, user home directories may be mode 0700, making source_uri unreadable.
- * meta.uri points to the shared world-readable copy in /var/tmp created by
- * crossSessionManager, so prefer it whenever it exists on disk.
- *
- * @param {object} meta
- * @returns {string|null}
+ * The login-screen session/auth button.
+ * GNOME 46–50 expose `_sessionMenuButton`. GNOME 51 replaced it with
+ * `_authMenuButton` (login options and auth mechanisms).
+ * @param {object|null} dialog
  */
+export function getSessionMenuButton(dialog) {
+    if (!dialog)
+        return null;
+    return dialog._sessionMenuButton
+        ?? dialog._authMenuButton
+        ?? dialog._bottomButtonGroup?._sessionMenuButton
+        ?? dialog._bottomButtonGroup?._authMenuButton
+        ?? null;
+}
+
+/** Closes a session menu (GNOME ≤50 `close()`) or auth menu (GNOME 51 `closeMenu()`). */
+export function closeSessionMenu(button) {
+    if (!button)
+        return;
+    if (typeof button.closeMenu === 'function')
+        button.closeMenu();
+    else if (typeof button.close === 'function')
+        button.close();
+    else if (button.menu?.close)
+        button.menu.close();
+    else if (button._menu?.close)
+        button._menu.close();
+}
+
 // The login dialog's UserList keeps `_items` as an object keyed by user name
 // on GNOME 46 and as a Map on later versions.
 export function userListItems(userList) {
@@ -35,6 +56,15 @@ export function userListItems(userList) {
     return items instanceof Map ? [...items.values()] : Object.values(items);
 }
 
+/**
+ * Resolves a wallpaper URI accessible by the GDM greeter (running as user 'gdm').
+ * In GDM, user home directories may be mode 0700, making source_uri unreadable.
+ * meta.uri points to the shared world-readable copy in /var/tmp created by
+ * crossSessionManager, so prefer it whenever it exists on disk.
+ *
+ * @param {object} meta
+ * @returns {string|null}
+ */
 export function resolveGdmAccessibleUri(meta) {
     if (!meta)
         return null;

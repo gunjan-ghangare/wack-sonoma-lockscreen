@@ -164,10 +164,23 @@ export const WackClock = GObject.registerClass(
         }
 
         /**
-         * Standardizes the unlock hint text for desktop and touch devices.
+         * GNOME 51 asks the lock-screen clock for the active auth mechanism's
+         * hint (fingerprint, web login, and so on). Older shells never call this.
+         * @param {string|null} hint
          */
+        selectAuthHint(hint) {
+            this._authHint = hint || null;
+            this._updateHint();
+        }
+
         _updateHint() {
-            this._hint.text = this._seat.touch_mode
+            if (!this._hint)
+                return;
+            if (this._authHint) {
+                this._hint.text = this._authHint;
+                return;
+            }
+            this._hint.text = this._seat?.touch_mode
                 ? shellGettext('Swipe up to unlock')
                 : shellGettext('Click or press a key to unlock');
         }

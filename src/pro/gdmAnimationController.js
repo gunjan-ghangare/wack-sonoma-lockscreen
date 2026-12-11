@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { WackCupertinoRestPrompt } from '../main/cupertinoPrompt.js';
-import { _log, _setActorVisible, GDM_CROSSFADE_DURATION } from './gdmUtils.js';
+import { _log, _setActorVisible, closeSessionMenu, getSessionMenuButton, GDM_CROSSFADE_DURATION } from './gdmUtils.js';
 import { VERTICAL_BOX } from '../main/mainUtils.js';
 
 export class GdmAnimationController {
@@ -174,10 +174,11 @@ export class GdmAnimationController {
     }
 
     animateSessionMenuButtonIn() {
-        const btn = this._gdm._dialog?._sessionMenuButton;
+        const dialog = this._gdm._dialog;
+        const btn = getSessionMenuButton(dialog);
         if (!btn) return;
 
-        if (!btn.visible && this._gdm._dialog?._shouldShowSessionMenuButton && this._gdm._dialog._shouldShowSessionMenuButton())
+        if (!btn.visible && typeof dialog?._shouldShowSessionMenuButton === 'function' && dialog._shouldShowSessionMenuButton())
             btn.visible = true;
         if (!btn.visible) return;
 
@@ -191,10 +192,10 @@ export class GdmAnimationController {
     }
 
     animateSessionMenuButtonOut() {
-        const btn = this._gdm._dialog?._sessionMenuButton;
+        const btn = getSessionMenuButton(this._gdm._dialog);
         if (!btn || !btn.visible) return;
 
-        if (btn.close) btn.close();
+        closeSessionMenu(btn);
         btn.remove_all_transitions();
         btn.ease({
             opacity: 0,
@@ -497,8 +498,9 @@ export class GdmAnimationController {
         authPrompt.opacity = 0;
 
         _setActorVisible(this._gdm._getLockscreenMessageActor(), false, 0);
-        if (this._gdm._dialog?._sessionMenuButton)
-            _setActorVisible(this._gdm._dialog._sessionMenuButton, false, 0);
+        const sessionButton = getSessionMenuButton(this._gdm._dialog);
+        if (sessionButton)
+            _setActorVisible(sessionButton, false, 0);
 
         authPrompt.remove_style_class_name('wack-cupertino-prompt');
         authPrompt.remove_style_class_name('wack-gdm-legacy-prompt');

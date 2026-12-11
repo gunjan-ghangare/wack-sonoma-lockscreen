@@ -7,7 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {
     CUPERTINO_PROMPT_VERTICAL_FRACTION,
 } from '../main/constants.js';
-import { _log, _logError, _setActorVisible, GDM_CROSSFADE_DURATION } from './gdmUtils.js';
+import { _log, _logError, _setActorVisible, getSessionMenuButton, GDM_CROSSFADE_DURATION } from './gdmUtils.js';
 import { GdmClockManager } from './gdmClockManager.js';
 import { GdmWallpaperManager } from './gdmWallpaperManager.js';
 import { GdmUserListManager } from './gdmUserListManager.js';
@@ -347,9 +347,9 @@ export class GdmManager {
                 this._messageManager.scrollView.visible = false;
                 this._messageManager.scrollView.opacity = 0;
             }
-            if (dialog._sessionMenuButton) {
-                _setActorVisible(dialog._sessionMenuButton, false, 0);
-            }
+            const sessionButton = getSessionMenuButton(dialog);
+            if (sessionButton)
+                _setActorVisible(sessionButton, false, 0);
             if (dialog._userSelectionBox && dialog._userSelectionBox.visible) {
                 dialog._userSelectionBox.remove_all_transitions();
                 dialog._userSelectionBox.opacity = 0;
@@ -638,13 +638,19 @@ export class GdmManager {
             if (dialog._authPrompt.verificationStatus === 3) // VERIFICATION_SUCCEEDED
                 return;
 
-            dialog._user = null;
-            this._isNotListed = false;
+            // GNOME 51 uses promptStep > 1 to step back inside a multi-factor
+            // flow (soft reset). Forcing CANCELLED there emits `cancelled` and
+            // drops the user back to the user list mid-challenge. Older shells
+            // have no promptStep, so this stays a full cancel.
+            if (!(dialog._authPrompt.promptStep > 1)) {
+                dialog._user = null;
+                this._isNotListed = false;
 
-            // Force status to VERIFICATION_CANCELLED (4) so authPrompt.reset() emits
-            // ResetType.PROVIDE_USERNAME (0) instead of REUSE_USERNAME (2), ensuring
-            // GDM returns to user list and does not restart verification.
-            dialog._authPrompt.verificationStatus = 4; // VERIFICATION_CANCELLED
+                // Force status to VERIFICATION_CANCELLED (4) so authPrompt.reset() emits
+                // ResetType.PROVIDE_USERNAME (0) instead of REUSE_USERNAME (2), ensuring
+                // GDM returns to user list and does not restart verification.
+                dialog._authPrompt.verificationStatus = 4; // VERIFICATION_CANCELLED
+            }
             this._origAuthPromptCancel();
         };
 

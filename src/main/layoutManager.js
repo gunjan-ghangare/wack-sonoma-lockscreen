@@ -8,13 +8,37 @@ const SWITCH_USER_MARGIN = 24;
 
 export const WackLayout = GObject.registerClass(
 class WackLayout extends Clutter.LayoutManager {
-    _init(extension, stack, notifications, switchUserButton, messageContainer = null) {
+    _init(extension, stack, notifications, switchUserButton, messageContainer = null, extras = null) {
         super._init();
         this._extension = extension;
         this._stack = stack;
         this._notifications = notifications;
         this._switchUserButton = switchUserButton;
         this._messageContainer = messageContainer;
+        // GNOME 51 moved the switch-user button into _bottomButtonGroup and
+        // added _authIndicatorButton. Both are direct children of the main box
+        // and have to be allocated here. Older shells pass neither.
+        this._bottomButtonGroup = extras?.bottomButtonGroup ?? null;
+        this._authIndicatorButton = extras?.authIndicatorButton ?? null;
+        if (this._bottomButtonGroup && switchUserButton?.get_parent?.() === this._bottomButtonGroup)
+            this._switchUserButton = null;
+    }
+
+    _allocateChrome(actor, box, atEnd) {
+        if (!actor?.visible)
+            return;
+
+        const [, , natWidth, natHeight] = actor.get_preferred_size();
+        const chromeBox = new Clutter.ActorBox();
+        const isRTL = actor.get_text_direction() === Clutter.TextDirection.RTL;
+        const onEnd = atEnd ? !isRTL : isRTL;
+        chromeBox.x1 = onEnd
+            ? box.x2 - natWidth - SWITCH_USER_MARGIN
+            : box.x1 + SWITCH_USER_MARGIN;
+        chromeBox.y1 = box.y2 - natHeight - SWITCH_USER_MARGIN;
+        chromeBox.x2 = chromeBox.x1 + natWidth;
+        chromeBox.y2 = chromeBox.y1 + natHeight;
+        actor.allocate(chromeBox);
     }
 
     vfunc_get_preferred_width(_container, forHeight) {
@@ -95,18 +119,10 @@ class WackLayout extends Clutter.LayoutManager {
             }
         }
 
-        // Allocate switch user button if present
-        if (this._switchUserButton?.visible) {
-            const [, , natWidth, natHeight] = this._switchUserButton.get_preferred_size();
-            const switchBox = new Clutter.ActorBox();
-            const isRTL = this._switchUserButton.get_text_direction() === Clutter.TextDirection.RTL;
-
-            switchBox.x1 = isRTL ? box.x1 + SWITCH_USER_MARGIN : box.x2 - natWidth - SWITCH_USER_MARGIN;
-            switchBox.y1 = box.y2 - natHeight - SWITCH_USER_MARGIN;
-            switchBox.x2 = switchBox.x1 + natWidth;
-            switchBox.y2 = switchBox.y1 + natHeight;
-            
-            this._switchUserButton.allocate(switchBox);
-        }
+        // Switch User is a direct child through GNOME 50. On 51 it lives in the
+        // bottom group, which is allocated instead (see _init).
+        this._allocateChrome(this._switchUserButton, box, true);
+        this._allocateChrome(this._bottomButtonGroup, box, true);
+        this._allocateChrome(this._authIndicatorButton, box, false);
     }
 });

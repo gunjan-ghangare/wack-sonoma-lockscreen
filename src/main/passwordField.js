@@ -78,8 +78,16 @@ export function connectFailureShake(authPrompt, owner, shouldShake = () => true)
     // Connected after GNOME's own handler, so its wiggle is already running.
     if (authPrompt._userVerifier) {
         authPrompt._userVerifier.connectObject('verification-failed', () => {
-            if (shouldShake())
-                replaceWiggleWithShake(authPrompt._entry);
+            if (!shouldShake())
+                return;
+            // GNOME 50 wiggles the entry. GNOME 51 wiggles the entry area around it.
+            const actors = [authPrompt._entryArea, authPrompt._entry].filter(Boolean);
+            for (const actor of actors) {
+                if (actor.get_transition?.('translation-x')) {
+                    replaceWiggleWithShake(actor);
+                    break;
+                }
+            }
         }, owner);
     }
 }

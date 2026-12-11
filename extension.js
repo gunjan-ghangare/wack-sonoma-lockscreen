@@ -176,7 +176,16 @@ export default class WackLockscreenClockExtension extends Extension {
         const lockDialogGroup = Main.screenShield._lockDialogGroup;
 
         // Clock replacement & setup
-        dialog._stack.remove_child(dialog._clock);
+        const previousClock = dialog._clock;
+        dialog._stack.remove_child(previousClock);
+        // GNOME 51 UnlockStack sizes itself from a private _clock even after
+        // that actor is removed. Point it at the prompt, which is all that
+        // remains in the stack. GNOME 46–50 stacks have no _clock.
+        this._stackClockRetargeted = false;
+        if (dialog._stack._clock === previousClock && dialog._promptBox) {
+            dialog._stack._clock = dialog._promptBox;
+            this._stackClockRetargeted = true;
+        }
         this._clock = new WackClock();
         dialog._clock = this._clock;
         this._clock.setDateStyle(this._dateStyle ?? 'full');
@@ -220,7 +229,11 @@ export default class WackLockscreenClockExtension extends Extension {
                 dialog._stack,
                 dialog._notificationsBox,
                 dialog._otherUserButton,
-                this._messageManager.scrollView
+                this._messageManager.scrollView,
+                {
+                    bottomButtonGroup: dialog._bottomButtonGroup ?? null,
+                    authIndicatorButton: dialog._authIndicatorButton ?? null,
+                }
             );
             mainBox.queue_relayout();
             this._mainBox = mainBox;
@@ -1059,9 +1072,12 @@ export default class WackLockscreenClockExtension extends Extension {
         }
 
         if (dialogAlive && this._originalClock) {
+            if (this._stackClockRetargeted && this._dialog._stack)
+                this._dialog._stack._clock = this._originalClock;
             this._dialog._clock = this._originalClock;
             this._dialog._stack.add_child(this._originalClock);
         }
+        this._stackClockRetargeted = false;
 
         if (this._messageManager) {
             this._messageManager.teardown(this._mainBox);

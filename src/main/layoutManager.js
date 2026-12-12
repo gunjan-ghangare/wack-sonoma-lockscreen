@@ -1,9 +1,7 @@
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
-import { CUPERTINO_PROMPT_VERTICAL_FRACTION } from './constants.js';
 
 const NOTIF_MIN_TOP_MARGIN_FRACTION = 0.1;
-const MESSAGE_PROMPT_GAP = 48;
 const SWITCH_USER_MARGIN = 24;
 
 export const WackLayout = GObject.registerClass(
@@ -69,25 +67,12 @@ class WackLayout extends Clutter.LayoutManager {
         const stackBox = new Clutter.ActorBox();
         let stackY;
 
-        if (this._extension._lockscreenMode === 'cupertino') {
-            // Anchor well height to allocation or preferred size with stack fallback
-            const restPrompt = this._extension._cupertinoRestPrompt;
-            const userWell = restPrompt?._userWell;
-            
-            let wellH = userWell?.get_height() ?? 0;
-            if (wellH === 0) {
-                const [, , , preferredH] = userWell ? userWell.get_preferred_size() : [0, 0, 0, 0];
-                wellH = preferredH > 0 ? preferredH : stackHeight;
-            }
-
-            const anchorH = Math.floor(wellH * 1.3);
-            stackY = Math.floor(height * CUPERTINO_PROMPT_VERTICAL_FRACTION) - anchorH;
-        } else {
-            stackY = Math.min(
-                Math.floor(height / 3.0),
-                height - stackHeight - maxNotifHeight
-            );
-        }
+        // Avatar, name and password row sit in the lower portion, under the
+        // clock, the way the Sonoma lock screen places the user tile.
+        const bottomGap = Math.round(height * 0.07);
+        const clockSafe = Math.round(height * 0.42);
+        const aboveNotifs = height - maxNotifHeight - stackHeight - 12;
+        stackY = Math.max(clockSafe, Math.min(height - stackHeight - bottomGap, aboveNotifs));
 
         stackBox.x1 = Math.floor((width - stackWidth) / 2.0);
         stackBox.y1 = stackY;
@@ -111,7 +96,7 @@ class WackLayout extends Clutter.LayoutManager {
                 const msgBox = new Clutter.ActorBox();
 
                 msgBox.x1 = Math.floor((width - msgW) / 2.0);
-                msgBox.y1 = stackY - MESSAGE_PROMPT_GAP - msgH;
+                msgBox.y1 = Math.min(stackY + stackHeight + 12, height - msgH - 8);
                 msgBox.x2 = msgBox.x1 + msgW;
                 msgBox.y2 = msgBox.y1 + msgH;
 

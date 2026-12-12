@@ -3,24 +3,22 @@
 }
 
 .wack-date {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 30px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 22px;
     font-weight: 600;
     font-family: 'SF Pro Display';
-    /* for Inter, it's better to use 500. safe to use 600 for SF Pro Text */
-    letter-spacing: 0px;
-    /* for Inter, it's better to use -1px. safe to use -2px for SF Pro Text */
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.035);
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.18);
 }
 
 .wack-time {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 128px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 156px;
     font-family: '.SF Soft Numeric';
-    font-weight: 600;
+    font-weight: 200;
     font-feature-settings: "pnum" 1, "tnum" 0;
-    letter-spacing: 0;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
+    letter-spacing: -1px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
 }
 
 .unlock-dialog-clock-hint {
@@ -86,70 +84,99 @@
 }
 
 .unlock-dialog .login-dialog-prompt-entry {
-    border-radius: 30px !important;
+    border-radius: 999px !important;
     background-color: rgba(255, 255, 255, 0.22) !important;
     color: #ffffff !important;
     caret-color: #ffffff;
-    selection-background-color: rgba(255, 255, 255, 0.38);
-    border: 2px solid rgba(255, 255, 255, 0.78) !important;
-    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
-    font-size: 20px !important;
-    min-height: 76px !important;
-    padding: 18px 78px 18px 26px !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
-.unlock-dialog .login-dialog-prompt-entry:rtl {
-    padding: 18px 26px 18px 78px !important;
+    selection-background-color: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.62) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+    font-size: 15px !important;
+    min-height: 44px !important;
+    padding: 10px 22px !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .unlock-dialog .login-dialog-prompt-entry:hover {
-    background-color: rgba(255, 255, 255, 0.30) !important;
+    background-color: rgba(255, 255, 255, 0.28) !important;
     color: #ffffff !important;
-    border: 2px solid rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:focus {
-    background-color: rgba(255, 255, 255, 0.34) !important;
+    background-color: rgba(255, 255, 255, 0.30) !important;
     color: #ffffff !important;
-    border: 2px solid rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.28) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:insensitive {
     background-color: rgba(255, 255, 255, 0.16) !important;
-    color: rgba(255, 255, 255, 0.78) !important;
-    border: 2px solid rgba(255, 255, 255, 0.4) !important;
+    color: rgba(255, 255, 255, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 20px;
-    font-weight: 600;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .unlock-dialog .login-dialog-prompt-entry StIcon.peek-password {
-    icon-size: 22px;
-    color: rgba(255, 255, 255, 0.98);
-    padding: 0 0.4em;
+    icon-size: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
 }
 
+.wack-password-side-button {
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.95);
+    min-width: 44px;
+    min-height: 44px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.wack-password-side-button StIcon {
+    icon-size: 16px;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.wack-password-help-mark {
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.wack-password-hint-popup {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    margin-top: 10px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.unlock-dialog .login-dialog-default-button-well,
 .unlock-dialog .login-dialog-button.next-button {
-    background-color: transparent;
-    color: #ffffff;
-    border: none;
-    box-shadow: none;
-}
-
-.unlock-dialog .login-dialog-button.next-button StIcon {
-    icon-size: 22px;
-    color: rgba(255, 255, 255, 0.98);
+    width: 0;
+    height: 0;
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    padding: 0;
 }
 
 .unlock-dialog .user-widget.vertical .user-widget-label {
+    font-size: 17px;
     font-weight: 600;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.275);
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
 }
 
 .wack-avatar-well {
@@ -248,16 +275,16 @@
    .wack-cupertino-prompt — entry visible, label suppressed                   */
 
 .wack-cupertino-rest .wack-avatar-well .user-icon {
-    icon-size: 58px;
+    icon-size: 64px;
 }
 
 .wack-cupertino-prompt .wack-avatar-well .user-icon {
-    icon-size: 58px;
+    icon-size: 64px;
 }
 
 .unlock-dialog .wack-cupertino-prompt .user-widget.vertical .user-icon {
-    icon-size: 58px !important;
-    opacity: 0 !important;
+    icon-size: 64px !important;
+    opacity: 1 !important;
 }
 
 .wack-cupertino-rest .wack-avatar-well .user-icon StIcon,
@@ -286,9 +313,11 @@
     color: rgba(255, 255, 255, 0.9) !important;
 }
 
-/* Prompt state: label suppressed */
+/* Name stays visible above the password pill. */
 .wack-cupertino-prompt .user-widget-label {
-    font-size: 0 !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.96) !important;
 }
 
 .wack-cupertino-rest .login-dialog-prompt-layout,
@@ -299,9 +328,11 @@
 
 /* This class is the password row on Shell 46–51, not a 34px button.
    A fixed height here crushed the entry into a thin pill. */
-.wack-cupertino-prompt .login-dialog-button-box {
-    padding: 0 0.5em;
-    min-height: 76px;
+.wack-cupertino-prompt .login-dialog-button-box,
+.unlock-dialog .login-dialog-button-box {
+    padding: 0;
+    spacing: 12px;
+    min-height: 44px;
 }
 
 .wack-cupertino-rest .login-dialog-prompt-entry {
@@ -309,8 +340,9 @@
 }
 
 .wack-cupertino-prompt .login-dialog-prompt-entry {
-    font-size: 20px !important;
-    min-height: 76px !important;
+    font-size: 15px !important;
+    min-height: 44px !important;
+    border-radius: 999px !important;
 }
 
 /* ── Action Buttons (A11y, Session, Auth) ─────────────────────────────────── */

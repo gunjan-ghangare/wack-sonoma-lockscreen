@@ -67,38 +67,85 @@
     text-shadow: 0 0px 12px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* ── Password Prompts ────────────────────────────────────────────────────
-   macOS-inspired password prompt styles, adjust to taste    */
+/* ── Password prompt ─────────────────────────────────────────────────────
+   Frosted card: translucent fill, hairline edge, and a soft shadow so the
+   field, caret, hint, and peek icon stay readable on a bright wallpaper.
+   Width is applied from promptStyling.syncPromptCardWidth(): a screen-sized
+   minimum that grows with the password and stops at a screen-sized maximum.
+   The peek icon and submit arrow stay on the trailing edge. */
+
+.unlock-dialog .login-dialog-prompt-layout {
+    min-width: 14em;
+}
+
+.unlock-dialog .login-dialog-prompt-entry-area {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
 
 .unlock-dialog .login-dialog-prompt-entry {
-    border-radius: 999px !important;
-    background-color: rgba(236, 236, 236, 0.12);
-    color: rgba(255, 255, 255, 0.85);
-    border: none !important;
-    box-shadow: 0 2px 24px rgba(0, 0, 0, 0.05) !important;
+    border-radius: 22px;
+    background-color: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+    caret-color: #ffffff;
+    selection-background-color: rgba(255, 255, 255, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    font-size: 1.25em;
+    min-height: 2.8em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.unlock-dialog .login-dialog-prompt-entry:ltr {
+    padding: 0.7em 3.1em 0.7em 1.2em;
+}
+
+.unlock-dialog .login-dialog-prompt-entry:rtl {
+    padding: 0.7em 1.2em 0.7em 3.1em;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:hover {
-    background-color: rgba(236, 236, 236, 0.18);
+    background-color: rgba(255, 255, 255, 0.26);
     color: #ffffff;
-    border: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.7);
 }
 
 .unlock-dialog .login-dialog-prompt-entry:focus {
-    background-color: rgba(236, 236, 236, 0.18);
+    background-color: rgba(255, 255, 255, 0.28);
     color: #ffffff;
-    border: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .unlock-dialog .login-dialog-prompt-entry:insensitive {
-    background-color: rgba(236, 236, 236, 0.12);
-    color: rgba(255, 255, 255, 0.5);
-    border: none !important;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.32);
 }
 
 .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
-    color: rgba(255, 255, 255, 0.55);
-    font-weight: bold;
+    color: rgba(255, 255, 255, 0.86);
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.unlock-dialog .login-dialog-prompt-entry StIcon.peek-password {
+    icon-size: 1.15em;
+    color: rgba(255, 255, 255, 0.96);
+    padding: 0 0.35em;
+}
+
+.unlock-dialog .login-dialog-button.next-button {
+    background-color: transparent;
+    color: #ffffff;
+    border: none;
+    box-shadow: none;
+}
+
+.unlock-dialog .login-dialog-button.next-button StIcon {
+    icon-size: 1.15em;
+    color: rgba(255, 255, 255, 0.96);
 }
 
 .unlock-dialog .user-widget.vertical .user-widget-label {
@@ -248,7 +295,6 @@
 .wack-cupertino-rest .login-dialog-prompt-layout,
 .wack-cupertino-prompt .login-dialog-prompt-layout,
 .wack-cupertino-prompt.login-dialog-prompt-layout {
-    width: 18em !important;
     spacing: 9px !important;
 }
 
@@ -262,10 +308,8 @@
 }
 
 .wack-cupertino-prompt .login-dialog-prompt-entry {
-    font-size: 14px !important;
-    padding: 0px 9px !important;
-    border-radius: 9999px !important;
-    border: none !important;
+    font-size: 1.25em;
+    min-height: 2.8em;
 }
 
 /* ── Action Buttons (A11y, Session, Auth) ─────────────────────────────────── */

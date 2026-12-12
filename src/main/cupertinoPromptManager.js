@@ -77,9 +77,7 @@ export class CupertinoPromptManager {
 
     syncCupertinoHint() {
         const touchMode = this.seat ? this.seat.touch_mode : false;
-        this.baseHintText = touchMode
-            ? shellGettext('Swipe up to unlock')
-            : shellGettext('Click or press a key to unlock');
+        this.baseHintText = shellGettext('Enter Password');
         this.toggleHintText = this._extension.gettext('Press Shift + N to view notifications');
         this.updateCupertinoHintCycle();
     }
@@ -170,9 +168,7 @@ export class CupertinoPromptManager {
                             this.hintIsToggle = false;
                             const nativeCount = this._extension._notifManager.getNativeNotifCount();
                             const count = (this._extension._cupertinoAlwaysShowUser && !this._extension._cupertinoShowNotifsOverride) ? nativeCount : 0;
-                            const baseText = this._extension._cupertinoShowNotifsOverride
-                                ? shellGettext('Swipe up to unlock')
-                                : shellGettext('Click or press a key to unlock');
+                            const baseText = shellGettext('Enter Password');
 
                             this.restPrompt.setHintText(baseText);
                             this.restPrompt.setNotifCount(count);

@@ -14,7 +14,7 @@ import { createKawaseBlurEffect } from './kawaseBlurEffect.js';
 const shellGettext = Gettext.domain('gnome-shell').gettext.bind(Gettext.domain('gnome-shell'));
 
 const CLOCK_WEIGHTS = {
-    light: 300,
+    light: 200,
     regular: 400,
     medium: 500,
     semibold: 600,
@@ -210,6 +210,16 @@ export const WackClock = GObject.registerClass(
         }
 
         /**
+         * Logical CSS pixel sizes so the date stays above a large light time
+         * on both a laptop and a HiDPI display.
+         */
+        setDisplaySize(timePx, datePx) {
+            this._timeSizePx = timePx;
+            this._dateSizePx = datePx;
+            this._applyTextStyle();
+        }
+
+        /**
          * Tint the time and date with a light shade of the sampled wallpaper colour.
          * @param {boolean} enabled
          */
@@ -224,10 +234,12 @@ export const WackClock = GObject.registerClass(
             const color = this._alpha == null
                 ? ''
                 : `color: rgba(${tint.r}, ${tint.g}, ${tint.b}, ${this._alpha});`;
-            const weight = this._weight ? `font-weight: ${this._weight};` : '';
+            const weight = this._weight ? `font-weight: ${this._weight};` : 'font-weight: 200;';
             const shadow = 'text-shadow: none;';
-            this._time.set_style((color + weight + shadow) || null);
-            this._dateOutput.set_style((color + shadow) || null);
+            const timeSize = this._timeSizePx ? `font-size: ${this._timeSizePx}px;` : '';
+            const dateSize = this._dateSizePx ? `font-size: ${this._dateSizePx}px; font-weight: 600;` : '';
+            this._time.set_style((color + weight + timeSize + shadow) || null);
+            this._dateOutput.set_style((color + dateSize + shadow) || null);
             this._updateClockBlur();
         }
 

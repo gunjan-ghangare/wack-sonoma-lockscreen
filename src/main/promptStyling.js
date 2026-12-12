@@ -12,10 +12,11 @@ import {
 import { createKawaseBlurEffect } from './kawaseBlurEffect.js';
 import { PROMPT_BLUR_RADIUS } from './constants.js';
 
-const GLASS_CORNER_RADIUS = 30;
-const GLASS_MIN_HEIGHT = 76;
-const GLASS_FONT_PX = 20;
-const TONAL_BLUR_RADIUS = 48;
+const GLASS_CORNER_RADIUS = 999;
+const GLASS_MIN_HEIGHT = 44;
+const GLASS_FONT_PX = 15;
+const GLASS_SIDE = 44;
+const TONAL_BLUR_RADIUS = 36;
 
 // Keep sampled tints translucent so the Kawase frost (or the wallpaper)
 // stays visible. Bright-hue acrylic samples otherwise land around 0.55–0.75.
@@ -27,18 +28,21 @@ function softenGlassTint(colorString) {
     return `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${alpha.toFixed(3)})`;
 }
 
-function glassMetrics(entry) {
-    const rtl = entry?.get_text_direction?.() === Clutter.TextDirection.RTL;
-    const padding = rtl ? '18px 26px 18px 78px' : '18px 78px 18px 26px';
-    return ` min-height: ${GLASS_MIN_HEIGHT}px !important; font-size: ${GLASS_FONT_PX}px !important; padding: ${padding} !important;`;
+function glassMetrics() {
+    return ` min-height: ${GLASS_MIN_HEIGHT}px !important; font-size: ${GLASS_FONT_PX}px !important; padding: 10px 22px !important;`;
 }
 
 function glassChrome(isFocused) {
-    const border = isFocused ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.78)';
+    const border = isFocused ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.62)';
     const shadow = isFocused
-        ? '0 0 0 1px rgba(255, 255, 255, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)'
-        : '0 16px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48)';
-    return ` border: 2px solid ${border} !important; border-radius: ${GLASS_CORNER_RADIUS}px !important; box-shadow: ${shadow} !important;`;
+        ? '0 0 0 1px rgba(255, 255, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.28)'
+        : '0 8px 24px rgba(0, 0, 0, 0.22)';
+    return ` border: 1px solid ${border} !important; border-radius: ${GLASS_CORNER_RADIUS}px !important; box-shadow: ${shadow} !important;`;
+}
+
+function sideButtonStyle(tint) {
+    const fill = tint || 'rgba(255, 255, 255, 0.22)';
+    return `background-color: ${fill} !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, 0.62) !important; color: rgba(255, 255, 255, 0.95) !important; min-width: ${GLASS_SIDE}px; min-height: ${GLASS_SIDE}px; width: ${GLASS_SIDE}px; height: ${GLASS_SIDE}px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;`;
 }
 
 export class PromptStyling {
@@ -141,12 +145,10 @@ export class PromptStyling {
         const margin = Math.max(32, span * 0.06);
         // Empty-field floor stays a card, not a tiny pill, but is short enough
         // that a normal password still has room to grow.
-        const avail = Math.max(360, span - margin * 2);
-        const minWidth = Math.round(Math.min(avail, Math.max(520, Math.min(span * 0.4, 680))));
-        const maxWidth = Math.round(Math.min(avail, Math.max(
-            minWidth + 160,
-            Math.min(span * 0.74, 980)
-        )));
+        const avail = Math.max(280, span - margin * 2);
+        // The pill itself, not the row. Side buttons sit outside it.
+        const minWidth = Math.round(Math.min(avail * 0.7, Math.max(280, Math.min(span * 0.28, 380))));
+        const maxWidth = Math.round(Math.min(avail * 0.78, Math.max(minWidth + 80, Math.min(span * 0.46, 560))));
         return { minWidth, maxWidth };
     }
 
@@ -219,6 +221,96 @@ export class PromptStyling {
         }
     }
 
+    _ensurePasswordSides(authPrompt, entry) {
+        const box = authPrompt?._mainBox;
+        const back = authPrompt?.cancelButton;
+        if (back) {
+            back.add_style_class_name('wack-password-side-button');
+            if (!back.icon_name)
+                back.icon_name = 'go-previous-symbolic';
+            back.visible = true;
+            back.opacity = 255;
+            back.y_align = Clutter.ActorAlign.CENTER;
+            back.accessible_name = this._extension.gettext('Back');
+            this._ensureSideBlur(back);
+        }
+        if (box && !authPrompt._wackHintButton) {
+            const mark = new St.Label({
+                text: '?',
+                style_class: 'wack-password-help-mark',
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            const button = new St.Button({
+                style_class: 'wack-password-side-button',
+                child: mark,
+                can_focus: true,
+                y_align: Clutter.ActorAlign.CENTER,
+                accessible_name: this._extension.gettext('Password hint'),
+            });
+            button.connect('clicked', () => this._togglePasswordHint(authPrompt));
+            box.add_child(button);
+            authPrompt._wackHintButton = button;
+            this._ensureSideBlur(button);
+        }
+        if (authPrompt?._defaultButtonWell)
+            authPrompt._defaultButtonWell.hide();
+        if (entry && entry.hint_text !== undefined) {
+            const placeholder = this._extension.gettext('Enter Password');
+            if (entry.hint_text !== placeholder)
+                entry.hint_text = placeholder;
+            const hintActor = entry.get_hint_actor?.();
+            if (hintActor) {
+                hintActor.x_align = Clutter.ActorAlign.CENTER;
+                hintActor.x_expand = true;
+            }
+        }
+    }
+
+    _ensureSideBlur(button) {
+        if (!button || button.get_effect?.('wack-side-blur'))
+            return;
+        button.add_effect(createKawaseBlurEffect({
+            name: 'wack-side-blur',
+            mode: 1,
+            live: this._blurLive,
+            radius: 24,
+            brightness: 1.0,
+            corner_radius: 999,
+        }));
+    }
+
+    _stylePasswordSides(tint) {
+        const dialog = this._extension?._dialog;
+        const authPrompt = dialog?._authPrompt || dialog?._promptBox?._authPrompt;
+        if (!authPrompt)
+            return;
+        const style = sideButtonStyle(tint);
+        for (const button of [authPrompt.cancelButton, authPrompt._wackHintButton]) {
+            if (!button)
+                continue;
+            if (button._wackSideStyle !== style) {
+                button._wackSideStyle = style;
+                button.set_style(style);
+            }
+        }
+    }
+
+    _togglePasswordHint(authPrompt) {
+        let label = authPrompt._wackHintLabel;
+        if (!label) {
+            label = new St.Label({
+                style_class: 'wack-password-hint-popup',
+                x_align: Clutter.ActorAlign.CENTER,
+            });
+            authPrompt.add_child(label);
+            authPrompt._wackHintLabel = label;
+        }
+        const message = authPrompt._message?.text?.trim();
+        label.text = message || this._extension.gettext('No password hint is set');
+        label.visible = !label.visible;
+    }
+
     syncPromptCardWidth() {
         const dialog = this._extension?._dialog;
         const monitor = Main.layoutManager?.primaryMonitor;
@@ -240,7 +332,7 @@ export class PromptStyling {
             const node = entry.get_theme_node?.();
             const pad = node?.get_horizontal_padding?.() ?? 0;
             const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
-            const chrome = Math.max(pad, Math.round(140 * scale));
+            const chrome = Math.max(pad, Math.round(56 * scale));
             const typed = this._typedWidth(entry);
             // Empty field stays at the minimum. Typed bullets push it out
             // until the screen clamp.
@@ -248,7 +340,10 @@ export class PromptStyling {
         }
         width = Math.round(Math.max(minWidth, Math.min(width, maxWidth)));
 
-        const widthStyle = `width: ${width}px !important;`;
+        const margin = Math.max(32, span * 0.06);
+        const rowWidth = width + (GLASS_SIDE + 14) * 2;
+        this._ensurePasswordSides(authPrompt, entry);
+        const widthStyle = `width: ${Math.round(Math.min(rowWidth, span - margin * 2))}px !important;`;
         if (authPrompt._wackWidthStyle !== widthStyle) {
             authPrompt._wackWidthStyle = widthStyle;
             authPrompt.set_style(widthStyle);
@@ -488,7 +583,11 @@ export class PromptStyling {
             bgStyle = ` background-image: none !important; background-gradient-direction: none !important; background-color: rgba(${curR}, ${curG}, ${curB}, ${alpha}) !important;`;
         }
 
-        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassMetrics(entry)}${glassChrome(isFocused)}`);
+        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassMetrics()}${glassChrome(isFocused)}`);
+        const veil = !isTonal
+            ? softenGlassTint(getAcrylicChipBackground(color, isFocused))
+            : 'rgba(255, 255, 255, 0.22)';
+        this._stylePasswordSides(veil);
 
         this._lastPromptColor = color;
         this.updatePromptMessageStyle(color);

@@ -42,7 +42,7 @@ function glassChrome(isFocused) {
 
 function sideButtonStyle(tint) {
     const fill = tint || 'rgba(255, 255, 255, 0.22)';
-    return `background-color: ${fill} !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, 0.62) !important; color: rgba(255, 255, 255, 0.95) !important; min-width: ${GLASS_SIDE}px; min-height: ${GLASS_SIDE}px; width: ${GLASS_SIDE}px; height: ${GLASS_SIDE}px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;`;
+    return `background-color: ${fill} !important; border-radius: 999px !important; border: none !important; color: rgba(255, 255, 255, 0.95) !important; min-width: ${GLASS_SIDE}px; min-height: ${GLASS_SIDE}px; width: ${GLASS_SIDE}px; height: ${GLASS_SIDE}px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;`;
 }
 
 export class PromptStyling {

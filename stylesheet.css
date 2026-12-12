@@ -75,65 +75,64 @@
    The peek icon and submit arrow stay on the trailing edge. */
 
 .unlock-dialog .login-dialog-prompt-layout {
-    min-width: 14em;
+    min-width: 28em;
 }
 
 .unlock-dialog .login-dialog-prompt-entry-area {
     background-color: transparent;
     border: none;
     box-shadow: none;
+    min-height: 76px;
 }
 
 .unlock-dialog .login-dialog-prompt-entry {
-    border-radius: 22px;
-    background-color: rgba(255, 255, 255, 0.20);
-    color: #ffffff;
+    border-radius: 30px !important;
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
     caret-color: #ffffff;
-    selection-background-color: rgba(255, 255, 255, 0.34);
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.34);
-    font-size: 1.25em;
-    min-height: 2.8em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-}
-
-.unlock-dialog .login-dialog-prompt-entry:ltr {
-    padding: 0.7em 3.1em 0.7em 1.2em;
+    selection-background-color: rgba(255, 255, 255, 0.38);
+    border: 2px solid rgba(255, 255, 255, 0.78) !important;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+    font-size: 20px !important;
+    min-height: 76px !important;
+    padding: 18px 78px 18px 26px !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 .unlock-dialog .login-dialog-prompt-entry:rtl {
-    padding: 0.7em 1.2em 0.7em 3.1em;
+    padding: 18px 26px 18px 78px !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:hover {
-    background-color: rgba(255, 255, 255, 0.26);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    background-color: rgba(255, 255, 255, 0.30) !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.88) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:focus {
-    background-color: rgba(255, 255, 255, 0.28);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.92);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.34) !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:insensitive {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.32);
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    color: rgba(255, 255, 255, 0.78) !important;
+    border: 2px solid rgba(255, 255, 255, 0.4) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
-    color: rgba(255, 255, 255, 0.86);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 20px;
     font-weight: 600;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .unlock-dialog .login-dialog-prompt-entry StIcon.peek-password {
-    icon-size: 1.15em;
-    color: rgba(255, 255, 255, 0.96);
-    padding: 0 0.35em;
+    icon-size: 22px;
+    color: rgba(255, 255, 255, 0.98);
+    padding: 0 0.4em;
 }
 
 .unlock-dialog .login-dialog-button.next-button {
@@ -144,8 +143,8 @@
 }
 
 .unlock-dialog .login-dialog-button.next-button StIcon {
-    icon-size: 1.15em;
-    color: rgba(255, 255, 255, 0.96);
+    icon-size: 22px;
+    color: rgba(255, 255, 255, 0.98);
 }
 
 .unlock-dialog .user-widget.vertical .user-widget-label {
@@ -298,9 +297,11 @@
     spacing: 9px !important;
 }
 
+/* This class is the password row on Shell 46–51, not a 34px button.
+   A fixed height here crushed the entry into a thin pill. */
 .wack-cupertino-prompt .login-dialog-button-box {
-    padding: 0.0875em 0.85em !important;
-    height: 34px !important;
+    padding: 0 0.5em;
+    min-height: 76px;
 }
 
 .wack-cupertino-rest .login-dialog-prompt-entry {
@@ -308,8 +309,8 @@
 }
 
 .wack-cupertino-prompt .login-dialog-prompt-entry {
-    font-size: 1.25em;
-    min-height: 2.8em;
+    font-size: 20px !important;
+    min-height: 76px !important;
 }
 
 /* ── Action Buttons (A11y, Session, Auth) ─────────────────────────────────── */

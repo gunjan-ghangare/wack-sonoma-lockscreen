@@ -734,7 +734,9 @@ assert(psText.includes("import { createKawaseBlurEffect } from './kawaseBlurEffe
 assert(psText.includes('wack-prompt-acrylic-blur'), 'promptStyling manages wack-prompt-acrylic-blur effect');
 assert(!psText.includes("name: 'wack-cancel-acrylic-blur'"), 'promptStyling keeps Cancel button as pure Tonal object without acrylic blur');
 assert(psText.includes('corner_radius: GLASS_CORNER_RADIUS'), 'promptStyling rounds the frosted password card');
-assert(psText.includes('GLASS_CORNER_RADIUS = 22'), 'password card corner radius is 22');
+assert(psText.includes('GLASS_CORNER_RADIUS = 30'), 'password card corner radius is 30');
+assert(psText.includes('GLASS_MIN_HEIGHT = 76'), 'password card min height is 76px');
+assert(psText.includes('GLASS_FONT_PX = 20'), 'password card font size is 20px');
 assert(psText.includes('notify::text'), 'password card resizes from the text actor without reading the secret');
 assert(psText.includes('mode: 1'), 'promptStyling uses background blit mode for prompt chip');
 assert(psText.includes("entry.remove_effect(blur)"), 'promptStyling removes blur effect on teardown');

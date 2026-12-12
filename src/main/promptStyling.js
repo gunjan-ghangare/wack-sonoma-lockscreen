@@ -12,8 +12,10 @@ import {
 import { createKawaseBlurEffect } from './kawaseBlurEffect.js';
 import { PROMPT_BLUR_RADIUS } from './constants.js';
 
-const GLASS_CORNER_RADIUS = 22;
-const TONAL_BLUR_RADIUS = 28;
+const GLASS_CORNER_RADIUS = 30;
+const GLASS_MIN_HEIGHT = 76;
+const GLASS_FONT_PX = 20;
+const TONAL_BLUR_RADIUS = 48;
 
 // Keep sampled tints translucent so the Kawase frost (or the wallpaper)
 // stays visible. Bright-hue acrylic samples otherwise land around 0.55–0.75.
@@ -21,16 +23,22 @@ function softenGlassTint(colorString) {
     const match = /rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/.exec(colorString ?? '');
     if (!match)
         return 'rgba(255, 255, 255, 0.22)';
-    const alpha = Math.min(parseFloat(match[4]), 0.38);
+    const alpha = Math.min(parseFloat(match[4]), 0.24);
     return `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${alpha.toFixed(3)})`;
 }
 
+function glassMetrics(entry) {
+    const rtl = entry?.get_text_direction?.() === Clutter.TextDirection.RTL;
+    const padding = rtl ? '18px 26px 18px 78px' : '18px 78px 18px 26px';
+    return ` min-height: ${GLASS_MIN_HEIGHT}px !important; font-size: ${GLASS_FONT_PX}px !important; padding: ${padding} !important;`;
+}
+
 function glassChrome(isFocused) {
-    const border = isFocused ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.58)';
+    const border = isFocused ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.78)';
     const shadow = isFocused
-        ? '0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45)'
-        : '0 12px 32px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.34)';
-    return ` border: 1px solid ${border} !important; border-radius: ${GLASS_CORNER_RADIUS}px !important; box-shadow: ${shadow} !important;`;
+        ? '0 0 0 1px rgba(255, 255, 255, 0.35), 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55)'
+        : '0 16px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48)';
+    return ` border: 2px solid ${border} !important; border-radius: ${GLASS_CORNER_RADIUS}px !important; box-shadow: ${shadow} !important;`;
 }
 
 export class PromptStyling {
@@ -133,11 +141,12 @@ export class PromptStyling {
         const margin = Math.max(32, span * 0.06);
         // Empty-field floor stays a card, not a tiny pill, but is short enough
         // that a normal password still has room to grow.
-        const minWidth = Math.round(Math.max(220, Math.min(span * 0.24, 320)));
-        const maxWidth = Math.round(Math.max(
-            minWidth + 80,
-            Math.min(span - margin * 2, span * 0.7, 760)
-        ));
+        const avail = Math.max(360, span - margin * 2);
+        const minWidth = Math.round(Math.min(avail, Math.max(520, Math.min(span * 0.4, 680))));
+        const maxWidth = Math.round(Math.min(avail, Math.max(
+            minWidth + 160,
+            Math.min(span * 0.74, 980)
+        )));
         return { minWidth, maxWidth };
     }
 
@@ -231,7 +240,7 @@ export class PromptStyling {
             const node = entry.get_theme_node?.();
             const pad = node?.get_horizontal_padding?.() ?? 0;
             const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
-            const chrome = Math.max(pad, Math.round(96 * scale));
+            const chrome = Math.max(pad, Math.round(140 * scale));
             const typed = this._typedWidth(entry);
             // Empty field stays at the minimum. Typed bullets push it out
             // until the screen clamp.
@@ -479,7 +488,7 @@ export class PromptStyling {
             bgStyle = ` background-image: none !important; background-gradient-direction: none !important; background-color: rgba(${curR}, ${curG}, ${curB}, ${alpha}) !important;`;
         }
 
-        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassChrome(isFocused)}`);
+        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassMetrics(entry)}${glassChrome(isFocused)}`);
 
         this._lastPromptColor = color;
         this.updatePromptMessageStyle(color);

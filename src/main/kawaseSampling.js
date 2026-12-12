@@ -24,6 +24,9 @@ export function getKawaseConfiguration(radius) {
         passes++;
     }
 
+    if (passes > 3)
+        return { passes: 3, blend: 1 };
+
     return { passes, blend: (variance - accumulatedVariance) / levelVariance };
 }
 

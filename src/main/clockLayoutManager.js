@@ -112,8 +112,8 @@ export class ClockLayoutManager {
         const topY = monitorY + Math.floor(monitorHeight * DATETIME_TOP_FRACTION);
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
         const logicalH = monitorHeight / scale;
-        const timePx = Math.round(Math.max(68, Math.min(logicalH * 0.072, 92)));
-        const datePx = Math.round(Math.max(15, Math.min(timePx * 0.24, 20)));
+        const timePx = Math.round(Math.max(88, Math.min(logicalH * 0.105, 120)));
+        const datePx = Math.round(Math.max(17, Math.min(timePx * 0.22, 24)));
         dialogClock?.setDisplaySize?.(timePx, datePx);
 
         dateLabel.set_position(0, 0);

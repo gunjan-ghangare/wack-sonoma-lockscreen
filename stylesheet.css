@@ -4,27 +4,28 @@
 
 .wack-date {
     color: rgba(255, 255, 255, 0.92);
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 600;
-    font-family: 'SF Pro Display';
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     letter-spacing: 0.2px;
     text-shadow: 0 1px 10px rgba(0, 0, 0, 0.18);
 }
 
 .wack-time {
     color: rgba(255, 255, 255, 0.9);
-    font-size: 156px;
-    font-family: '.SF Soft Numeric';
+    font-size: 80px;
+    font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', '.SF Soft Numeric', sans-serif;
     font-weight: 200;
     font-feature-settings: "pnum" 1, "tnum" 0;
-    letter-spacing: -1px;
+    letter-spacing: -0.5px;
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
 }
 
 .unlock-dialog-clock-hint {
     color: rgba(255, 255, 255, 0.90);
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     font-weight: 600;
-    font-size: 17px !important;
+    font-size: 15px !important;
     text-shadow: 0 0px 12px 2px rgba(0, 0, 0, 0.15);
 }
 
@@ -84,6 +85,7 @@
 }
 
 .unlock-dialog .login-dialog-prompt-entry {
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     border-radius: 999px !important;
     background-color: rgba(255, 255, 255, 0.22) !important;
     color: #ffffff !important;
@@ -117,6 +119,7 @@
 }
 
 .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     color: rgba(255, 255, 255, 0.72);
     font-size: 15px;
     font-weight: 500;
@@ -147,6 +150,7 @@
 }
 
 .wack-password-help-mark {
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     font-size: 20px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.95);
@@ -173,6 +177,7 @@
 }
 
 .unlock-dialog .user-widget.vertical .user-widget-label {
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     font-size: 17px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.96);
@@ -331,7 +336,7 @@
 .wack-cupertino-prompt .login-dialog-button-box,
 .unlock-dialog .login-dialog-button-box {
     padding: 0;
-    spacing: 12px;
+    spacing: 10px;
     min-height: 44px;
 }
 
@@ -414,6 +419,7 @@
 
 /* Inline hint label anchored to the user widget in rest state */
 .wack-cupertino-hint {
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     color: rgba(255, 255, 255, 0.625);
     font-size: 14px;
     font-weight: 700;
@@ -424,6 +430,7 @@
 }
 
 .wack-cupertino-lockscreen-message {
+    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     color: rgba(255, 255, 255, 0.9) !important;
     font-size: 17px !important;
     font-weight: 600 !important;

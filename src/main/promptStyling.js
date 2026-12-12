@@ -201,39 +201,62 @@ export class PromptStyling {
                     child.has_style_class_name?.('next-button')
                 ));
 
+        // The password row must pack to its contents. Expanding the entry
+        // area made the pill stay narrow while the '?' was pushed to the end.
         const mainBox = authPrompt?._mainBox;
         if (mainBox) {
-            mainBox.x_expand = true;
-            mainBox.x_align = Clutter.ActorAlign.FILL;
+            mainBox.x_expand = false;
+            mainBox.x_align = Clutter.ActorAlign.CENTER;
+            mainBox.y_align = Clutter.ActorAlign.CENTER;
         }
+        if (authPrompt?._authListTitle)
+            authPrompt._authListTitle.x_expand = false;
         for (const actor of [area, entry]) {
             if (!actor)
                 continue;
-            actor.x_expand = true;
-            actor.x_align = Clutter.ActorAlign.FILL;
+            actor.x_expand = false;
+            actor.x_align = Clutter.ActorAlign.CENTER;
+            actor.y_align = Clutter.ActorAlign.CENTER;
         }
-        if (entry)
-            entry.y_align = Clutter.ActorAlign.CENTER;
-        if (well) {
-            well.x_expand = false;
-            well.x_align = Clutter.ActorAlign.END;
-            well.y_align = Clutter.ActorAlign.CENTER;
-        }
+        if (well)
+            well.hide();
+    }
+
+    _ensureBackButton(authPrompt, entry) {
+        const box = authPrompt?._mainBox;
+        if (!box)
+            return null;
+        if (authPrompt.cancelButton)
+            authPrompt.cancelButton.hide();
+        if (authPrompt._wackBackButton)
+            return authPrompt._wackBackButton;
+        const button = new St.Button({
+            style_class: 'wack-password-side-button',
+            icon_name: 'go-previous-symbolic',
+            can_focus: true,
+            x_expand: false,
+            y_align: Clutter.ActorAlign.CENTER,
+            accessible_name: this._extension.gettext('Back'),
+        });
+        button.connect('clicked', () => {
+            if (entry?.set_text)
+                entry.set_text('');
+            const dialog = this._extension?._dialog;
+            if (typeof dialog?._showClock === 'function')
+                dialog._showClock();
+            else
+                authPrompt.cancel?.();
+        });
+        box.insert_child_at_index(button, 0);
+        authPrompt._wackBackButton = button;
+        this._ensureSideBlur(button);
+        return button;
     }
 
     _ensurePasswordSides(authPrompt, entry) {
         const box = authPrompt?._mainBox;
-        const back = authPrompt?.cancelButton;
-        if (back) {
-            back.add_style_class_name('wack-password-side-button');
-            if (!back.icon_name)
-                back.icon_name = 'go-previous-symbolic';
-            back.visible = true;
-            back.opacity = 255;
-            back.y_align = Clutter.ActorAlign.CENTER;
-            back.accessible_name = this._extension.gettext('Back');
-            this._ensureSideBlur(back);
-        }
+        const area = entry?.get_parent?.() ?? null;
+        const back = this._ensureBackButton(authPrompt, entry);
         if (box && !authPrompt._wackHintButton) {
             const mark = new St.Label({
                 text: '?',
@@ -245,6 +268,7 @@ export class PromptStyling {
                 style_class: 'wack-password-side-button',
                 child: mark,
                 can_focus: true,
+                x_expand: false,
                 y_align: Clutter.ActorAlign.CENTER,
                 accessible_name: this._extension.gettext('Password hint'),
             });
@@ -253,8 +277,19 @@ export class PromptStyling {
             authPrompt._wackHintButton = button;
             this._ensureSideBlur(button);
         }
-        if (authPrompt?._defaultButtonWell)
-            authPrompt._defaultButtonWell.hide();
+        // Keep the three controls adjacent: back, pill, '?'.
+        if (box && back)
+            box.set_child_at_index(back, 0);
+        if (box && area && area.get_parent() === box)
+            box.set_child_at_index(area, 1);
+        if (box && authPrompt._wackHintButton)
+            box.set_child_at_index(authPrompt._wackHintButton, area && area.get_parent() === box ? 2 : 1);
+        for (const actor of [back, authPrompt._wackHintButton]) {
+            if (!actor)
+                continue;
+            actor.x_expand = false;
+            actor.y_align = Clutter.ActorAlign.CENTER;
+        }
         if (entry && entry.hint_text !== undefined) {
             const placeholder = this._extension.gettext('Enter Password');
             if (entry.hint_text !== placeholder)
@@ -286,7 +321,7 @@ export class PromptStyling {
         if (!authPrompt)
             return;
         const style = sideButtonStyle(tint);
-        for (const button of [authPrompt.cancelButton, authPrompt._wackHintButton]) {
+        for (const button of [authPrompt._wackBackButton, authPrompt._wackHintButton]) {
             if (!button)
                 continue;
             if (button._wackSideStyle !== style) {
@@ -340,13 +375,20 @@ export class PromptStyling {
         }
         width = Math.round(Math.max(minWidth, Math.min(width, maxWidth)));
 
-        const margin = Math.max(32, span * 0.06);
-        const rowWidth = width + (GLASS_SIDE + 14) * 2;
         this._ensurePasswordSides(authPrompt, entry);
-        const widthStyle = `width: ${Math.round(Math.min(rowWidth, span - margin * 2))}px !important;`;
-        if (authPrompt._wackWidthStyle !== widthStyle) {
-            authPrompt._wackWidthStyle = widthStyle;
-            authPrompt.set_style(widthStyle);
+        if (entry)
+            entry._wackPillWidth = width;
+        if (authPrompt._wackWidthStyle) {
+            authPrompt.set_style(null);
+            authPrompt._wackWidthStyle = null;
+        }
+        if (entry?._wackColor)
+            this._updatePromptEntryStyle(entry);
+        else if (entry && entry._wackWidthOnly !== width) {
+            entry._wackWidthOnly = width;
+            entry.set_style(`width: ${width}px !important;`);
+        }
+        if (entry?._wackWidthOnly === width || entry?._wackColor) {
             authPrompt.queue_relayout();
             let parent = authPrompt.get_parent?.() ?? null;
             while (parent) {
@@ -583,7 +625,8 @@ export class PromptStyling {
             bgStyle = ` background-image: none !important; background-gradient-direction: none !important; background-color: rgba(${curR}, ${curG}, ${curB}, ${alpha}) !important;`;
         }
 
-        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassMetrics()}${glassChrome(isFocused)}`);
+        const pillWidth = entry._wackPillWidth ? ` width: ${entry._wackPillWidth}px !important;` : '';
+        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassMetrics()}${glassChrome(isFocused)}${pillWidth}`);
         const veil = !isTonal
             ? softenGlassTint(getAcrylicChipBackground(color, isFocused))
             : 'rgba(255, 255, 255, 0.22)';

@@ -8,13 +8,13 @@ export const HINT_TIMEOUT = 4; // Seconds before the "swipe to unlock" hint appe
 export const CROSSFADE_TIME = 500; // Animation duration for transitions
 
 // Visual positioning constants
-export const DATETIME_TOP_FRACTION = 0.13; // Date/time block sits in the upper third
+export const DATETIME_TOP_FRACTION = 0.09; // Date/Time offset from the top (percentage of screen height)
 export const HINT_VERTICAL_FRACTION = 0.875; // Hint offset from the top
 export const HINT_NOTIF_MARGIN = 16; // Minimum vertical gap between hint and notifications
 export const FADE_OUT_SCALE = 0.3; // Scale factor when the clock shrinks during unlock transition
 
 // Date label height/gap from the clock
-export const DATE_LABEL_HEIGHT = 36;
+export const DATE_LABEL_HEIGHT = 25;
 export const TIME_LABEL_HEIGHT_FALLBACK = 128; // Fallback natural height for the time label in logical px
 
 // Background blur settings when entering the password prompt

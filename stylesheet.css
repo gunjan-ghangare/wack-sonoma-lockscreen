@@ -3,29 +3,30 @@
 }
 
 .wack-date {
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 22px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 30px;
     font-weight: 600;
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
-    letter-spacing: 0.2px;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.18);
+    font-family: 'SF Pro Display';
+    /* for Inter, it's better to use 500. safe to use 600 for SF Pro Text */
+    letter-spacing: 0px;
+    /* for Inter, it's better to use -1px. safe to use -2px for SF Pro Text */
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.035);
 }
 
 .wack-time {
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 108px;
-    font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', '.SF Soft Numeric', sans-serif;
-    font-weight: 200;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 128px;
+    font-family: '.SF Soft Numeric';
+    font-weight: 600;
     font-feature-settings: "pnum" 1, "tnum" 0;
-    letter-spacing: -0.5px;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
+    letter-spacing: 0;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.05);
 }
 
 .unlock-dialog-clock-hint {
     color: rgba(255, 255, 255, 0.90);
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     font-weight: 600;
-    font-size: 15px !important;
+    font-size: 17px !important;
     text-shadow: 0 0px 12px 2px rgba(0, 0, 0, 0.15);
 }
 
@@ -66,122 +67,43 @@
     text-shadow: 0 0px 12px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* ── Password prompt ─────────────────────────────────────────────────────
-   Frosted card: translucent fill, hairline edge, and a soft shadow so the
-   field, caret, hint, and peek icon stay readable on a bright wallpaper.
-   Width is applied from promptStyling.syncPromptCardWidth(): a screen-sized
-   minimum that grows with the password and stops at a screen-sized maximum.
-   The peek icon and submit arrow stay on the trailing edge. */
-
-.unlock-dialog .login-dialog-prompt-layout {
-    min-width: 28em;
-}
-
-.unlock-dialog .login-dialog-prompt-entry-area {
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    min-height: 76px;
-}
+/* ── Password Prompts ────────────────────────────────────────────────────
+   macOS-inspired password prompt styles, adjust to taste    */
 
 .unlock-dialog .login-dialog-prompt-entry {
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     border-radius: 999px !important;
-    background-color: rgba(255, 255, 255, 0.22) !important;
-    color: #ffffff !important;
-    caret-color: #ffffff;
-    selection-background-color: rgba(255, 255, 255, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.62) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
-    font-size: 15px !important;
-    min-height: 36px !important;
-    padding: 6px 16px !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    background-color: rgba(236, 236, 236, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+    border: none !important;
+    box-shadow: 0 2px 24px rgba(0, 0, 0, 0.05) !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:hover {
-    background-color: rgba(255, 255, 255, 0.28) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    background-color: rgba(236, 236, 236, 0.18);
+    color: #ffffff;
+    border: none !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:focus {
-    background-color: rgba(255, 255, 255, 0.30) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+    background-color: rgba(236, 236, 236, 0.18);
+    color: #ffffff;
+    border: none !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry:insensitive {
-    background-color: rgba(255, 255, 255, 0.16) !important;
-    color: rgba(255, 255, 255, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    background-color: rgba(236, 236, 236, 0.12);
+    color: rgba(255, 255, 255, 0.5);
+    border: none !important;
 }
 
 .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 15px;
-    font-weight: 500;
-    text-align: center;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
-.unlock-dialog .login-dialog-prompt-entry StIcon.peek-password {
-    icon-size: 0;
-    width: 0;
-    height: 0;
-    opacity: 0;
-}
-
-.wack-password-side-button {
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.22);
-    border: none;
-    color: rgba(255, 255, 255, 0.95);
-    min-width: 36px;
-    min-height: 36px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-}
-
-.wack-password-side-button StIcon {
-    icon-size: 16px;
-    color: rgba(255, 255, 255, 0.95);
-}
-
-.wack-password-help-mark {
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
-    font-size: 20px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-.wack-password-hint-popup {
-    color: rgba(255, 255, 255, 0.82);
-    font-size: 13px;
-    font-weight: 500;
-    text-align: center;
-    margin-top: 10px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-}
-
-.unlock-dialog .login-dialog-default-button-well,
-.unlock-dialog .login-dialog-button.next-button {
-    width: 0;
-    height: 0;
-    min-width: 0;
-    min-height: 0;
-    opacity: 0;
-    padding: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-weight: bold;
 }
 
 .unlock-dialog .user-widget.vertical .user-widget-label {
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
-    font-size: 17px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.96);
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.275);
 }
 
 .wack-avatar-well {
@@ -280,16 +202,16 @@
    .wack-cupertino-prompt — entry visible, label suppressed                   */
 
 .wack-cupertino-rest .wack-avatar-well .user-icon {
-    icon-size: 64px;
+    icon-size: 58px;
 }
 
 .wack-cupertino-prompt .wack-avatar-well .user-icon {
-    icon-size: 64px;
+    icon-size: 58px;
 }
 
 .unlock-dialog .wack-cupertino-prompt .user-widget.vertical .user-icon {
-    icon-size: 64px !important;
-    opacity: 1 !important;
+    icon-size: 58px !important;
+    opacity: 0 !important;
 }
 
 .wack-cupertino-rest .wack-avatar-well .user-icon StIcon,
@@ -303,11 +225,11 @@
 }
 
 .wack-cupertino-rest .user-widget.vertical {
-    spacing: 12px !important;
+    spacing: 15px !important;
 }
 
 .wack-cupertino-prompt .user-widget.vertical {
-    spacing: 12px !important;
+    spacing: 5px !important;
 }
 
 /* Rest state: label at full size */
@@ -318,26 +240,21 @@
     color: rgba(255, 255, 255, 0.9) !important;
 }
 
-/* Name stays visible above the password pill. */
+/* Prompt state: label suppressed */
 .wack-cupertino-prompt .user-widget-label {
-    font-size: 17px !important;
-    font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.96) !important;
+    font-size: 0 !important;
 }
 
 .wack-cupertino-rest .login-dialog-prompt-layout,
 .wack-cupertino-prompt .login-dialog-prompt-layout,
 .wack-cupertino-prompt.login-dialog-prompt-layout {
+    width: 18em !important;
     spacing: 9px !important;
 }
 
-/* This class is the password row on Shell 46–51, not a 34px button.
-   A fixed height here crushed the entry into a thin pill. */
-.wack-cupertino-prompt .login-dialog-button-box,
-.unlock-dialog .login-dialog-button-box {
-    padding: 0;
-    spacing: 10px;
-    min-height: 36px;
+.wack-cupertino-prompt .login-dialog-button-box {
+    padding: 0.0875em 0.85em !important;
+    height: 34px !important;
 }
 
 .wack-cupertino-rest .login-dialog-prompt-entry {
@@ -346,8 +263,9 @@
 
 .wack-cupertino-prompt .login-dialog-prompt-entry {
     font-size: 14px !important;
-    min-height: 36px !important;
-    border-radius: 999px !important;
+    padding: 0px 9px !important;
+    border-radius: 9999px !important;
+    border: none !important;
 }
 
 /* ── Action Buttons (A11y, Session, Auth) ─────────────────────────────────── */
@@ -414,12 +332,11 @@
 /* Tighten spacing in prompt mode so the caps lock warning sits flush to the entry */
 .wack-cupertino-prompt .login-dialog-prompt-layout,
 .wack-cupertino-prompt.login-dialog-prompt-layout {
-    spacing: 16px !important;
+    spacing: 4px !important;
 }
 
 /* Inline hint label anchored to the user widget in rest state */
 .wack-cupertino-hint {
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     color: rgba(255, 255, 255, 0.625);
     font-size: 14px;
     font-weight: 700;
@@ -430,7 +347,6 @@
 }
 
 .wack-cupertino-lockscreen-message {
-    font-family: 'SF Pro Text', 'SF Pro', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', sans-serif;
     color: rgba(255, 255, 255, 0.9) !important;
     font-size: 17px !important;
     font-weight: 600 !important;

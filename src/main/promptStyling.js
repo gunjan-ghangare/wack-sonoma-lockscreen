@@ -1,6 +1,5 @@
 import GLib from 'gi://GLib';
 import Clutter from 'gi://Clutter';
-import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { _log, _logError } from './mainUtils.js';
 import {
@@ -11,39 +10,6 @@ import {
 } from './colorUtils.js';
 import { createKawaseBlurEffect } from './kawaseBlurEffect.js';
 import { PROMPT_BLUR_RADIUS } from './constants.js';
-
-const GLASS_CORNER_RADIUS = 999;
-const GLASS_MIN_HEIGHT = 36;
-const GLASS_FONT_PX = 14;
-const GLASS_SIDE = 36;
-const TONAL_BLUR_RADIUS = 36;
-
-// Keep sampled tints translucent so the Kawase frost (or the wallpaper)
-// stays visible. Bright-hue acrylic samples otherwise land around 0.55–0.75.
-function softenGlassTint(colorString) {
-    const match = /rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/.exec(colorString ?? '');
-    if (!match)
-        return 'rgba(255, 255, 255, 0.22)';
-    const alpha = Math.min(parseFloat(match[4]), 0.24);
-    return `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${alpha.toFixed(3)})`;
-}
-
-function glassMetrics() {
-    return ` min-height: ${GLASS_MIN_HEIGHT}px !important; font-size: ${GLASS_FONT_PX}px !important; padding: 6px 16px !important;`;
-}
-
-function glassChrome(isFocused) {
-    const border = isFocused ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.62)';
-    const shadow = isFocused
-        ? '0 0 0 1px rgba(255, 255, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.28)'
-        : '0 8px 24px rgba(0, 0, 0, 0.22)';
-    return ` border: 1px solid ${border} !important; border-radius: ${GLASS_CORNER_RADIUS}px !important; box-shadow: ${shadow} !important;`;
-}
-
-function sideButtonStyle(tint) {
-    const fill = tint || 'rgba(255, 255, 255, 0.22)';
-    return `background-color: ${fill} !important; border-radius: 999px !important; border: none !important; color: rgba(255, 255, 255, 0.95) !important; min-width: ${GLASS_SIDE}px; min-height: ${GLASS_SIDE}px; width: ${GLASS_SIDE}px; height: ${GLASS_SIDE}px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;`;
-}
 
 export class PromptStyling {
     constructor(extension) {
@@ -133,257 +99,6 @@ export class PromptStyling {
             return GLib.SOURCE_CONTINUE;
         });
         GLib.Source.set_name_by_id(this.cursorBlinkTimeoutId, '[WACK] UserLockscreen.cursorBlink');
-    }
-
-    /**
-     * Width of the password card in stage pixels.
-     * Min/max follow the monitor. Between them the card grows with the
-     * rendered password (bullet width only — the secret is never read) and
-     * shrinks again when characters are removed.
-     */
-    _promptWidthLimits(span) {
-        const margin = Math.max(32, span * 0.06);
-        // Empty-field floor stays a card, not a tiny pill, but is short enough
-        // that a normal password still has room to grow.
-        const avail = Math.max(240, span - margin * 2);
-        // Moderate pill. Side buttons sit outside it and are not part of this width.
-        const minWidth = Math.round(Math.min(avail * 0.5, Math.max(240, Math.min(span * 0.2, 300))));
-        const maxWidth = Math.round(Math.min(avail * 0.62, Math.max(minWidth + 48, Math.min(span * 0.32, 420))));
-        return { minWidth, maxWidth };
-    }
-
-    // Preferred width of the hidden text actor. This is the on-screen bullet
-    // run, not the password string.
-    _typedWidth(entry) {
-        const text = entry?.clutter_text;
-        if (!text?.get_preferred_width)
-            return 0;
-        try {
-            const [, nat] = text.get_preferred_width(-1);
-            return Math.max(0, nat || 0);
-        } catch (_e) {
-            return 0;
-        }
-    }
-
-    _watchPasswordLength(entry) {
-        if (!entry)
-            return;
-        if (!entry._wackLengthWatch) {
-            entry._wackLengthWatch = true;
-            // Measure after the character lands. The handler does not read the
-            // password; it only remeasures the text actor's preferred width.
-            entry.connectObject('key-press-event', () => {
-                if (this._widthIdleId)
-                    return Clutter.EVENT_PROPAGATE;
-                this._widthIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                    this._widthIdleId = 0;
-                    if (this._extension?._isActive)
-                        this.syncPromptCardWidth();
-                    return GLib.SOURCE_REMOVE;
-                });
-                return Clutter.EVENT_PROPAGATE;
-            }, this);
-        }
-        const text = entry.clutter_text;
-        if (text && !text._wackLengthWatch) {
-            text._wackLengthWatch = true;
-            text.connectObject('notify::text', () => this.syncPromptCardWidth(), this);
-        }
-    }
-
-    _pinPromptChrome(authPrompt, entry) {
-        const area = entry?.get_parent?.() ?? null;
-        const well = authPrompt?._defaultButtonWell
-            ?? area?.get_children?.().find(child =>
-                child !== entry && (
-                    child.has_style_class_name?.('login-dialog-default-button-well') ||
-                    child.has_style_class_name?.('next-button')
-                ));
-
-        // The password row must pack to its contents. Expanding the entry
-        // area made the pill stay narrow while the '?' was pushed to the end.
-        const mainBox = authPrompt?._mainBox;
-        if (mainBox) {
-            mainBox.x_expand = false;
-            mainBox.x_align = Clutter.ActorAlign.CENTER;
-            mainBox.y_align = Clutter.ActorAlign.CENTER;
-        }
-        if (authPrompt?._authListTitle)
-            authPrompt._authListTitle.x_expand = false;
-        for (const actor of [area, entry]) {
-            if (!actor)
-                continue;
-            actor.x_expand = false;
-            actor.x_align = Clutter.ActorAlign.CENTER;
-            actor.y_align = Clutter.ActorAlign.CENTER;
-        }
-        if (well)
-            well.hide();
-    }
-
-    _ensureBackButton(authPrompt, entry) {
-        const box = authPrompt?._mainBox;
-        if (!box)
-            return null;
-        if (authPrompt.cancelButton)
-            authPrompt.cancelButton.hide();
-        if (authPrompt._wackBackButton)
-            return authPrompt._wackBackButton;
-        const button = new St.Button({
-            style_class: 'wack-password-side-button',
-            icon_name: 'go-previous-symbolic',
-            can_focus: true,
-            x_expand: false,
-            y_align: Clutter.ActorAlign.CENTER,
-            accessible_name: this._extension.gettext('Back'),
-        });
-        button.connect('clicked', () => {
-            if (entry?.set_text)
-                entry.set_text('');
-            const dialog = this._extension?._dialog;
-            if (typeof dialog?._showClock === 'function')
-                dialog._showClock();
-            else
-                authPrompt.cancel?.();
-        });
-        box.insert_child_at_index(button, 0);
-        authPrompt._wackBackButton = button;
-        return button;
-    }
-
-    _ensurePasswordSides(authPrompt, entry) {
-        const box = authPrompt?._mainBox;
-        const area = entry?.get_parent?.() ?? null;
-        const back = this._ensureBackButton(authPrompt, entry);
-        if (box && !authPrompt._wackHintButton) {
-            const mark = new St.Label({
-                text: '?',
-                style_class: 'wack-password-help-mark',
-                x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER,
-            });
-            const button = new St.Button({
-                style_class: 'wack-password-side-button',
-                child: mark,
-                can_focus: true,
-                x_expand: false,
-                y_align: Clutter.ActorAlign.CENTER,
-                accessible_name: this._extension.gettext('Password hint'),
-            });
-            button.connect('clicked', () => this._togglePasswordHint(authPrompt));
-            box.add_child(button);
-            authPrompt._wackHintButton = button;
-        }
-        // Keep the three controls adjacent: back, pill, '?'.
-        if (box && back)
-            box.set_child_at_index(back, 0);
-        if (box && area && area.get_parent() === box)
-            box.set_child_at_index(area, 1);
-        if (box && authPrompt._wackHintButton)
-            box.set_child_at_index(authPrompt._wackHintButton, area && area.get_parent() === box ? 2 : 1);
-        for (const actor of [back, authPrompt._wackHintButton]) {
-            if (!actor)
-                continue;
-            actor.x_expand = false;
-            actor.y_align = Clutter.ActorAlign.CENTER;
-        }
-        if (entry && entry.hint_text !== undefined) {
-            const placeholder = this._extension.gettext('Enter Password');
-            if (entry.hint_text !== placeholder)
-                entry.hint_text = placeholder;
-            const hintActor = entry.get_hint_actor?.();
-            if (hintActor) {
-                hintActor.x_align = Clutter.ActorAlign.CENTER;
-                hintActor.x_expand = true;
-            }
-        }
-    }
-
-    _stylePasswordSides(tint) {
-        const dialog = this._extension?._dialog;
-        const authPrompt = dialog?._authPrompt || dialog?._promptBox?._authPrompt;
-        if (!authPrompt)
-            return;
-        const style = sideButtonStyle(tint);
-        for (const button of [authPrompt._wackBackButton, authPrompt._wackHintButton]) {
-            if (!button)
-                continue;
-            if (button._wackSideStyle !== style) {
-                button._wackSideStyle = style;
-                button.set_style(style);
-            }
-        }
-    }
-
-    _togglePasswordHint(authPrompt) {
-        let label = authPrompt._wackHintLabel;
-        if (!label) {
-            label = new St.Label({
-                style_class: 'wack-password-hint-popup',
-                x_align: Clutter.ActorAlign.CENTER,
-            });
-            authPrompt.add_child(label);
-            authPrompt._wackHintLabel = label;
-        }
-        const message = authPrompt._message?.text?.trim();
-        label.text = message || this._extension.gettext('No password hint is set');
-        label.visible = !label.visible;
-    }
-
-    syncPromptCardWidth() {
-        const dialog = this._extension?._dialog;
-        const monitor = Main.layoutManager?.primaryMonitor;
-        const span = monitor?.width ?? 0;
-        if (!dialog || span <= 0)
-            return;
-
-        const authPrompt = dialog._authPrompt || dialog._promptBox?._authPrompt || null;
-        if (!authPrompt)
-            return;
-
-        const entry = this.findPromptEntry(authPrompt);
-        this._watchPasswordLength(entry);
-        this._pinPromptChrome(authPrompt, entry);
-
-        const { minWidth, maxWidth } = this._promptWidthLimits(span);
-        let width = minWidth;
-        if (entry) {
-            const node = entry.get_theme_node?.();
-            const pad = node?.get_horizontal_padding?.() ?? 0;
-            const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor || 1;
-            const chrome = Math.max(pad, Math.round(56 * scale));
-            const typed = this._typedWidth(entry);
-            // Empty field stays at the minimum. Typed bullets push it out
-            // until the screen clamp.
-            width = typed > 1 ? typed + chrome : minWidth;
-        }
-        width = Math.round(Math.max(minWidth, Math.min(width, maxWidth)));
-
-        this._ensurePasswordSides(authPrompt, entry);
-        if (authPrompt._wackWidthStyle) {
-            authPrompt.set_style(null);
-            authPrompt._wackWidthStyle = null;
-        }
-        const widthChanged = !entry || entry._wackPillWidth !== width;
-        if (entry)
-            entry._wackPillWidth = width;
-        if (widthChanged && entry?._wackColor)
-            this._updatePromptEntryStyle(entry);
-        else if (widthChanged && entry) {
-            entry._wackWidthOnly = width;
-            entry.set_style(`width: ${width}px !important;`);
-        }
-        if (widthChanged) {
-            authPrompt.queue_relayout();
-            let parent = authPrompt.get_parent?.() ?? null;
-            while (parent) {
-                parent.queue_relayout();
-                if (parent === dialog)
-                    break;
-                parent = parent.get_parent?.() ?? null;
-            }
-        }
     }
 
     stopCursorBlink() {
@@ -565,58 +280,69 @@ export class PromptStyling {
                 : 'tonal');
         // When LiveLockScreen video is active, the static wallpaper colour is hidden — force live
         // acrylic blur regardless of the user's vibrancy setting so the prompt blurs the video.
-        const isTonal = !this._blurLive && (vibrancyMode === 'tonal' || vibrancyMode === 'less');
-        const blurRadius = isTonal ? TONAL_BLUR_RADIUS : PROMPT_BLUR_RADIUS;
+        const isSolid = !this._blurLive && (vibrancyMode === 'tonal' || vibrancyMode === 'less');
 
-        let blur = entry.get_effect('wack-prompt-acrylic-blur');
-        if (!blur) {
-            blur = createKawaseBlurEffect({
-                name: 'wack-prompt-acrylic-blur',
-                mode: 1,
-                live: false,
-                radius: blurRadius,
-                brightness: 1.0,
-                corner_radius: GLASS_CORNER_RADIUS,
-            });
-            if (this._blurLive)
-                blur.live = true;
-            entry.add_effect(blur);
-        } else {
-            blur.set_enabled(true);
-            blur.live = this._blurLive;
-            blur.radius = blurRadius;
-            blur.corner_radius = GLASS_CORNER_RADIUS;
-        }
-
-        const dimFactor = isFocused ? 1.0 : (1.0 - veilAlpha * 0.35);
+        let shadowStyle = '';
         let bgStyle;
-        if (!isTonal) {
-            const tintColor = softenGlassTint(getAcrylicChipBackground(color, isFocused));
-            bgStyle = ` background-color: ${tintColor} !important; background-gradient-direction: none !important; background-image: none !important;`;
-        } else if (color.start && color.end && color.direction && color.direction !== 'none') {
-            const sR = Math.round(color.start.r * dimFactor);
-            const sG = Math.round(color.start.g * dimFactor);
-            const sB = Math.round(color.start.b * dimFactor);
-            const eR = Math.round(color.end.r * dimFactor);
-            const eG = Math.round(color.end.g * dimFactor);
-            const eB = Math.round(color.end.b * dimFactor);
-            const startAlpha = isFocused ? 0.36 : 0.28;
-            const endAlpha = isFocused ? 0.26 : 0.18;
-            bgStyle = ` background-color: transparent !important; background-gradient-direction: ${color.direction} !important; background-gradient-start: rgba(${sR}, ${sG}, ${sB}, ${startAlpha}) !important; background-gradient-end: rgba(${eR}, ${eG}, ${eB}, ${endAlpha}) !important; background-image: none !important;`;
+
+        if (!isSolid) {
+            let blur = entry.get_effect('wack-prompt-acrylic-blur');
+            if (!blur) {
+                blur = createKawaseBlurEffect({
+                    name: 'wack-prompt-acrylic-blur',
+                    mode: 1,
+                    live: false,
+                    radius: PROMPT_BLUR_RADIUS,
+                    brightness: 1.0,
+                    corner_radius: 999,
+                });
+                if (this._blurLive)
+                    blur.live = true;
+                entry.add_effect(blur);
+            } else {
+                blur.set_enabled(true);
+                blur.live = this._blurLive;
+            }
+
+            const tintColor = getAcrylicChipBackground(color, isFocused);
+
+            if (isFocused) {
+                if (color.shadowAlpha !== undefined)
+                    shadowStyle = ` box-shadow: 0 2px 24px rgba(0, 0, 0, ${color.shadowAlpha.toFixed(3)}) !important;`;
+            } else {
+                const sAlpha = color.shadowAlpha !== undefined ? (color.shadowAlpha * (1.0 - veilAlpha)).toFixed(3) : '0';
+                shadowStyle = ` box-shadow: 0 2px 24px rgba(0, 0, 0, ${sAlpha}), inset 0 0 200px rgba(0, 0, 0, ${veilAlpha.toFixed(3)}) !important;`;
+            }
+            bgStyle = ` background-color: ${tintColor} !important; background-gradient-direction: none !important; background-image: none !important; border: none !important;`;
         } else {
-            const curR = Math.round((color.r ?? 255) * dimFactor);
-            const curG = Math.round((color.g ?? 255) * dimFactor);
-            const curB = Math.round((color.b ?? 255) * dimFactor);
-            const alpha = isFocused ? 0.36 : 0.28;
-            bgStyle = ` background-image: none !important; background-gradient-direction: none !important; background-color: rgba(${curR}, ${curG}, ${curB}, ${alpha}) !important;`;
+            const blur = entry.get_effect('wack-prompt-acrylic-blur');
+            if (blur)
+                blur.set_enabled(false);
+
+            const dimFactor = isFocused ? 1.0 : (1.0 - veilAlpha);
+
+            if (color.shadowAlpha !== undefined) {
+                const sAlpha = isFocused ? color.shadowAlpha : color.shadowAlpha * dimFactor;
+                shadowStyle = ` box-shadow: 0 2px 24px rgba(0, 0, 0, ${sAlpha.toFixed(3)}) !important;`;
+            }
+
+            if (color.start && color.end && color.direction && color.direction !== 'none') {
+                const sR = Math.round(color.start.r * dimFactor);
+                const sG = Math.round(color.start.g * dimFactor);
+                const sB = Math.round(color.start.b * dimFactor);
+                const eR = Math.round(color.end.r * dimFactor);
+                const eG = Math.round(color.end.g * dimFactor);
+                const eB = Math.round(color.end.b * dimFactor);
+                bgStyle = ` background-color: transparent !important; background-gradient-direction: ${color.direction} !important; background-gradient-start: rgb(${sR}, ${sG}, ${sB}) !important; background-gradient-end: rgb(${eR}, ${eG}, ${eB}) !important; background-image: none !important; border: none !important;`;
+            } else {
+                const curR = Math.round(color.r * dimFactor);
+                const curG = Math.round(color.g * dimFactor);
+                const curB = Math.round(color.b * dimFactor);
+                bgStyle = ` background-image: none !important; background-gradient-direction: none !important; background-color: rgb(${curR}, ${curG}, ${curB}) !important; border: none !important;`;
+            }
         }
 
-        const pillWidth = entry._wackPillWidth ? ` width: ${entry._wackPillWidth}px !important;` : '';
-        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${glassMetrics()}${glassChrome(isFocused)}${pillWidth}`);
-        const veil = !isTonal
-            ? softenGlassTint(getAcrylicChipBackground(color, isFocused))
-            : 'rgba(255, 255, 255, 0.22)';
-        this._stylePasswordSides(veil);
+        entry.set_style(`${entry._wackOriginalStyle}${bgStyle}${shadowStyle}`);
 
         this._lastPromptColor = color;
         this.updatePromptMessageStyle(color);
@@ -1050,10 +776,6 @@ export class PromptStyling {
     }
 
     teardown() {
-        if (this._widthIdleId) {
-            GLib.source_remove(this._widthIdleId);
-            this._widthIdleId = 0;
-        }
         if (this._entryFocusIdleId) {
             GLib.source_remove(this._entryFocusIdleId);
             this._entryFocusIdleId = null;

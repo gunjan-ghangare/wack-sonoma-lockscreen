@@ -284,18 +284,12 @@ export default class WackLockscreenClockExtension extends Extension {
         }, this);
 
         this._applyPromptModeLayout();
-        this._promptStyling?.syncPromptCardWidth();
-        this._themeContext = St.ThemeContext.get_for_stage(global.stage);
-        this._themeContext.connectObject('notify::scale-factor', () => {
-            this._promptStyling?.syncPromptCardWidth();
-        }, this);
 
         Main.layoutManager.connectObject('monitors-changed', () => {
             this._positionClock();
             this._positionHint();
             this._notifManager.positionOverflow();
             this._applyPromptModeLayout();
-            this._promptStyling?.syncPromptCardWidth();
             this._syncLockscreenMessageLayout();
 
             // Monitor hot-plug changes the virtual desktop geometry.
@@ -796,7 +790,6 @@ export default class WackLockscreenClockExtension extends Extension {
                 this._updateClockAlphaAndPromptColor();
             }
         }
-        this._promptStyling?.syncPromptCardWidth();
         this._startCursorBlink();
     }
 
@@ -1019,10 +1012,6 @@ export default class WackLockscreenClockExtension extends Extension {
             const authPrompt = this._dialog._authPrompt ?? this._dialog._promptBox?._authPrompt;
             const mainBox = authPrompt?._mainBox;
             if (mainBox) mainBox.opacity = 255;
-            if (authPrompt?._wackWidthStyle) {
-                authPrompt.set_style(null);
-                delete authPrompt._wackWidthStyle;
-            }
             this._dialog.opacity = 255;
         }
 
@@ -1066,10 +1055,6 @@ export default class WackLockscreenClockExtension extends Extension {
             this._dialog.disconnectObject(this);
         }
         Main.layoutManager.disconnectObject(this);
-        if (this._themeContext) {
-            this._themeContext.disconnectObject(this);
-            this._themeContext = null;
-        }
 
         const lockDialogGroup = Main.screenShield ? Main.screenShield._lockDialogGroup : null;
 

@@ -679,7 +679,10 @@ assert(cfg30.passes >= 2, 'Radius 30 requires at least 2 passes');
 assert(cfg30.blend >= 0 && cfg30.blend <= 1.0, 'Radius 30 blend factor in [0, 1]');
 
 const cfg60 = getKawaseConfiguration(60);
-assert(cfg60.passes > cfg30.passes, 'Larger radius 60 requires more passes than radius 30');
+assert(cfg60.passes === 3, 'blur passes are capped at 3');
+assert(cfg30.passes <= 3, 'radius 30 stays within the pass cap');
+const cfg8 = getKawaseConfiguration(8);
+assert(cfg8.passes < cfg30.passes, 'below the cap, a larger radius still uses more passes');
 
 const bounds = { x: 0, y: 0, width: 1920, height: 1080 };
 const inputBounds = getKawaseInputBounds(bounds, 1920, 1080, 1.0, cfg30.passes);
@@ -733,12 +736,7 @@ const psText = new TextDecoder('utf-8').decode(psBytes);
 assert(psText.includes("import { createKawaseBlurEffect } from './kawaseBlurEffect.js'"), 'promptStyling imports createKawaseBlurEffect');
 assert(psText.includes('wack-prompt-acrylic-blur'), 'promptStyling manages wack-prompt-acrylic-blur effect');
 assert(!psText.includes("name: 'wack-cancel-acrylic-blur'"), 'promptStyling keeps Cancel button as pure Tonal object without acrylic blur');
-assert(psText.includes('corner_radius: GLASS_CORNER_RADIUS'), 'promptStyling rounds the frosted password card');
-assert(psText.includes('GLASS_CORNER_RADIUS = 999'), 'password field is a pill');
-assert(psText.includes('GLASS_MIN_HEIGHT = 36'), 'password pill min height is 36px');
-assert(psText.includes('GLASS_FONT_PX = 14'), 'password pill font size is 14px');
-assert(psText.includes('_wackHintButton'), 'password row adds a hint button');
-assert(psText.includes('notify::text'), 'password card resizes from the text actor without reading the secret');
+assert(psText.includes('corner_radius: 999'), 'promptStyling sets capsule corner_radius: 999');
 assert(psText.includes('mode: 1'), 'promptStyling uses background blit mode for prompt chip');
 assert(psText.includes("entry.remove_effect(blur)"), 'promptStyling removes blur effect on teardown');
 

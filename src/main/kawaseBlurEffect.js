@@ -8,10 +8,9 @@ import { getKawaseConfiguration, getKawaseInputBounds } from './kawaseSampling.j
 
 export { getKawaseConfiguration, getKawaseInputBounds };
 
-// Static blurs capture once. Live blurs refresh at 10fps instead of
-// queue_repaint() inside paint, which kept the compositor in a tight loop.
+// Live blurs refresh at 10fps. Calling queue_repaint() from paint kept the
+// compositor in a tight loop and froze the session on lock.
 const LIVE_REFRESH_MS = 100;
-const CAPTURE_SLOP_PX = 2;
 
 function detachLiveRefresh(effect) {
     if (effect._liveTimer) {
@@ -36,15 +35,6 @@ function attachLiveRefresh(effect) {
         }
         return GLib.SOURCE_CONTINUE;
     });
-}
-
-function captureIsCurrent(effect, x, y, w, h) {
-    if (!effect.blurValid)
-        return false;
-    return Math.abs((effect._lastX ?? 0) - x) < CAPTURE_SLOP_PX
-        && Math.abs((effect._lastY ?? 0) - y) < CAPTURE_SLOP_PX
-        && Math.abs((effect._lastW ?? 0) - w) < CAPTURE_SLOP_PX
-        && Math.abs((effect._lastH ?? 0) - h) < CAPTURE_SLOP_PX;
 }
 
 let _box = null;
@@ -467,6 +457,7 @@ export const KawaseBlurEffect = GObject.registerClass({
         this._tint_g = params.tint_g !== undefined ? params.tint_g : 1.0;
         this._tint_b = params.tint_b !== undefined ? params.tint_b : 1.0;
         this._tint_alpha = params.tint_alpha !== undefined ? params.tint_alpha : 0.4;
+        attachLiveRefresh(this);
     }
 
     get tint_r() { return this._tint_r; }
@@ -827,11 +818,12 @@ export const KawaseBlurEffect = GObject.registerClass({
         const isActorDirty = Boolean(flags & Clutter.EffectPaintFlags.ACTOR_DIRTY);
         const rw = Math.round(w);
         const rh = Math.round(h);
-        const positionChanged = !captureIsCurrent(this, viewX, viewY, rw, rh);
+        const positionChanged = (this._lastX !== viewX || this._lastY !== viewY ||
+            this._lastW !== rw || this._lastH !== rh);
 
         const needsCapture = this._mode === 1
-            ? positionChanged
-            : (isActorDirty || positionChanged);
+            ? (!this.blurValid || positionChanged)
+            : (!this.blurValid || isActorDirty || positionChanged);
 
         if (needsCapture) {
             this.addBlurPasses(node, actor, inputBounds, passes, blend, paintContext);
@@ -1056,6 +1048,7 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
         this._tint_g = params.tint_g !== undefined ? params.tint_g : 1.0;
         this._tint_b = params.tint_b !== undefined ? params.tint_b : 1.0;
         this._tint_alpha = params.tint_alpha !== undefined ? params.tint_alpha : 0.4;
+        attachLiveRefresh(this);
     }
 
     get mode() { return 2; }
@@ -1391,9 +1384,10 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
 
         const rw = Math.round(w);
         const rh = Math.round(h);
-        const positionChanged = !captureIsCurrent(this, viewX, viewY, rw, rh);
+        const positionChanged = (this._lastX !== viewX || this._lastY !== viewY ||
+            this._lastW !== rw || this._lastH !== rh);
 
-        const needsCapture = positionChanged;
+        const needsCapture = !this.blurValid || positionChanged;
 
         if (needsCapture && sourceFramebuffer) {
             const captured = this.addBlurPasses(

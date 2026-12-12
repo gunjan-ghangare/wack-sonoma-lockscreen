@@ -679,7 +679,10 @@ assert(cfg30.passes >= 2, 'Radius 30 requires at least 2 passes');
 assert(cfg30.blend >= 0 && cfg30.blend <= 1.0, 'Radius 30 blend factor in [0, 1]');
 
 const cfg60 = getKawaseConfiguration(60);
-assert(cfg60.passes > cfg30.passes, 'Larger radius 60 requires more passes than radius 30');
+assert(cfg60.passes === 3, 'blur passes are capped at 3');
+assert(cfg30.passes <= 3, 'radius 30 stays within the pass cap');
+const cfg8 = getKawaseConfiguration(8);
+assert(cfg8.passes < cfg30.passes, 'below the cap, a larger radius still uses more passes');
 
 const bounds = { x: 0, y: 0, width: 1920, height: 1080 };
 const inputBounds = getKawaseInputBounds(bounds, 1920, 1080, 1.0, cfg30.passes);
@@ -984,7 +987,8 @@ assert(wackClockText.includes('this._dateBlurEffect.live = boolVal'), 'WackClock
 // Test kawaseBlurEffect ClockGlyphBlurEffect live continuous repaint & framebuffer resolution
 const freshKawaseSrc = Gio.File.new_for_path('src/main/kawaseBlurEffect.js').load_contents(null)[1];
 const freshKawaseText = new TextDecoder().decode(freshKawaseSrc);
-assert(freshKawaseText.includes('if (this._live)\n            this.queue_repaint();'), 'ClockGlyphBlurEffect schedules next frame via queue_repaint when live is true');
+assert(freshKawaseText.includes('LIVE_REFRESH_MS = 100'), 'live blur refreshes on a 100ms timer instead of every paint');
+assert(!freshKawaseText.includes('if (this._live)\n            this.queue_repaint();'), 'paint does not queue another frame while live');
 assert(freshKawaseText.includes('(paintContext && paintContext.get_framebuffer ? paintContext.get_framebuffer() : null)'), 'ClockGlyphBlurEffect resolves framebuffer fallback from paintContext');
 assert(freshKawaseText.includes('const geom = sourceFramebuffer ? captureGeometry(actor, sourceFramebuffer) : null;'), 'ClockGlyphBlurEffect integrates captureGeometry for matrix-accurate sampling');
 assert(freshKawaseText.includes('float bgLuma = dot(blurredColor.rgb, vec3(0.2126, 0.7152, 0.0722));'), 'ClockGlyphBlurEffect calculates dynamic background luminance in shader');

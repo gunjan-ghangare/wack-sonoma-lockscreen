@@ -8,6 +8,45 @@ import { getKawaseConfiguration, getKawaseInputBounds } from './kawaseSampling.j
 
 export { getKawaseConfiguration, getKawaseInputBounds };
 
+// Static blurs capture once. Live blurs refresh at 10fps instead of
+// queue_repaint() inside paint, which kept the compositor in a tight loop.
+const LIVE_REFRESH_MS = 100;
+const CAPTURE_SLOP_PX = 2;
+
+function detachLiveRefresh(effect) {
+    if (effect._liveTimer) {
+        GLib.source_remove(effect._liveTimer);
+        effect._liveTimer = 0;
+    }
+}
+
+function attachLiveRefresh(effect) {
+    detachLiveRefresh(effect);
+    if (!effect._live)
+        return;
+    effect._liveTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, LIVE_REFRESH_MS, () => {
+        if (!effect._live) {
+            effect._liveTimer = 0;
+            return GLib.SOURCE_REMOVE;
+        }
+        const actor = effect.get_actor ? effect.get_actor() : null;
+        if (actor && actor.mapped) {
+            effect.blurValid = false;
+            effect.queue_repaint();
+        }
+        return GLib.SOURCE_CONTINUE;
+    });
+}
+
+function captureIsCurrent(effect, x, y, w, h) {
+    if (!effect.blurValid)
+        return false;
+    return Math.abs((effect._lastX ?? 0) - x) < CAPTURE_SLOP_PX
+        && Math.abs((effect._lastY ?? 0) - y) < CAPTURE_SLOP_PX
+        && Math.abs((effect._lastW ?? 0) - w) < CAPTURE_SLOP_PX
+        && Math.abs((effect._lastH ?? 0) - h) < CAPTURE_SLOP_PX;
+}
+
 let _box = null;
 let _color = null;
 
@@ -476,6 +515,7 @@ export const KawaseBlurEffect = GObject.registerClass({
         if (this._live === boolVal) return;
         this._live = boolVal;
         this.blurValid = false;
+        attachLiveRefresh(this);
         this.queue_repaint();
         this.notify('live');
     }
@@ -785,19 +825,21 @@ export const KawaseBlurEffect = GObject.registerClass({
         }
 
         const isActorDirty = Boolean(flags & Clutter.EffectPaintFlags.ACTOR_DIRTY);
-        const positionChanged = (this._lastX !== viewX || this._lastY !== viewY ||
-            this._lastW !== w || this._lastH !== h);
+        const rw = Math.round(w);
+        const rh = Math.round(h);
+        const positionChanged = !captureIsCurrent(this, viewX, viewY, rw, rh);
 
-        const needsCapture = this._live
-            || (this._mode === 1 ? (!this.blurValid || positionChanged) : (!this.blurValid || isActorDirty || positionChanged));
+        const needsCapture = this._mode === 1
+            ? positionChanged
+            : (isActorDirty || positionChanged);
 
         if (needsCapture) {
             this.addBlurPasses(node, actor, inputBounds, passes, blend, paintContext);
             this.blurValid = true;
             this._lastX = viewX;
             this._lastY = viewY;
-            this._lastW = w;
-            this._lastH = h;
+            this._lastW = rw;
+            this._lastH = rh;
         }
 
         this.updateOutputUniforms(actor, inputBounds);
@@ -903,6 +945,7 @@ export const KawaseBlurEffect = GObject.registerClass({
     }
 
     destroy() {
+        detachLiveRefresh(this);
         this.releaseTargets();
     }
 });
@@ -1070,6 +1113,7 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
         if (this._live === boolVal) return;
         this._live = boolVal;
         this.blurValid = false;
+        attachLiveRefresh(this);
         this.queue_repaint();
         this.notify('live');
     }
@@ -1345,10 +1389,11 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
         const viewX = geom ? geom.sourceX : Math.round(originX * scale);
         const viewY = geom ? geom.sourceY : Math.round(originY * scale);
 
-        const positionChanged = (this._lastX !== viewX || this._lastY !== viewY ||
-            this._lastW !== w || this._lastH !== h);
+        const rw = Math.round(w);
+        const rh = Math.round(h);
+        const positionChanged = !captureIsCurrent(this, viewX, viewY, rw, rh);
 
-        const needsCapture = this._live || !this.blurValid || positionChanged;
+        const needsCapture = positionChanged;
 
         if (needsCapture && sourceFramebuffer) {
             const captured = this.addBlurPasses(
@@ -1366,8 +1411,8 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
                 this.blurValid = true;
                 this._lastX = viewX;
                 this._lastY = viewY;
-                this._lastW = w;
-                this._lastH = h;
+                this._lastW = rw;
+                this._lastH = rh;
             }
         } else if (needsCapture && !sourceFramebuffer && !this.blurValid) {
             // No stage framebuffer available yet (e.g. GDM or rest lockscreen first
@@ -1386,9 +1431,6 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
         outputNode.set_name('WackClockGlyph output');
         addRectangle(outputNode, 0, 0, targetWidth, targetHeight);
         node.add_child(outputNode);
-
-        if (this._live)
-            this.queue_repaint();
     }
 
         addBlurPasses(node, actor, targetWidth, targetHeight, passes, blend, sourceFramebuffer, viewX, viewY) {
@@ -1476,6 +1518,7 @@ export const ClockGlyphBlurEffect = GObject.registerClass({
         }
 
         destroy() {
+            detachLiveRefresh(this);
             this.releaseTargets();
             releaseStageViewTracking();
         }

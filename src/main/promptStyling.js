@@ -13,9 +13,9 @@ import { createKawaseBlurEffect } from './kawaseBlurEffect.js';
 import { PROMPT_BLUR_RADIUS } from './constants.js';
 
 const GLASS_CORNER_RADIUS = 999;
-const GLASS_MIN_HEIGHT = 44;
-const GLASS_FONT_PX = 15;
-const GLASS_SIDE = 44;
+const GLASS_MIN_HEIGHT = 36;
+const GLASS_FONT_PX = 14;
+const GLASS_SIDE = 36;
 const TONAL_BLUR_RADIUS = 36;
 
 // Keep sampled tints translucent so the Kawase frost (or the wallpaper)
@@ -29,7 +29,7 @@ function softenGlassTint(colorString) {
 }
 
 function glassMetrics() {
-    return ` min-height: ${GLASS_MIN_HEIGHT}px !important; font-size: ${GLASS_FONT_PX}px !important; padding: 10px 22px !important;`;
+    return ` min-height: ${GLASS_MIN_HEIGHT}px !important; font-size: ${GLASS_FONT_PX}px !important; padding: 6px 16px !important;`;
 }
 
 function glassChrome(isFocused) {
@@ -145,10 +145,10 @@ export class PromptStyling {
         const margin = Math.max(32, span * 0.06);
         // Empty-field floor stays a card, not a tiny pill, but is short enough
         // that a normal password still has room to grow.
-        const avail = Math.max(280, span - margin * 2);
-        // The pill itself, not the row. Side buttons sit outside it.
-        const minWidth = Math.round(Math.min(avail * 0.7, Math.max(280, Math.min(span * 0.28, 380))));
-        const maxWidth = Math.round(Math.min(avail * 0.78, Math.max(minWidth + 80, Math.min(span * 0.46, 560))));
+        const avail = Math.max(240, span - margin * 2);
+        // Moderate pill. Side buttons sit outside it and are not part of this width.
+        const minWidth = Math.round(Math.min(avail * 0.5, Math.max(240, Math.min(span * 0.2, 300))));
+        const maxWidth = Math.round(Math.min(avail * 0.62, Math.max(minWidth + 48, Math.min(span * 0.32, 420))));
         return { minWidth, maxWidth };
     }
 
@@ -249,7 +249,6 @@ export class PromptStyling {
         });
         box.insert_child_at_index(button, 0);
         authPrompt._wackBackButton = button;
-        this._ensureSideBlur(button);
         return button;
     }
 
@@ -275,7 +274,6 @@ export class PromptStyling {
             button.connect('clicked', () => this._togglePasswordHint(authPrompt));
             box.add_child(button);
             authPrompt._wackHintButton = button;
-            this._ensureSideBlur(button);
         }
         // Keep the three controls adjacent: back, pill, '?'.
         if (box && back)
@@ -300,19 +298,6 @@ export class PromptStyling {
                 hintActor.x_expand = true;
             }
         }
-    }
-
-    _ensureSideBlur(button) {
-        if (!button || button.get_effect?.('wack-side-blur'))
-            return;
-        button.add_effect(createKawaseBlurEffect({
-            name: 'wack-side-blur',
-            mode: 1,
-            live: this._blurLive,
-            radius: 24,
-            brightness: 1.0,
-            corner_radius: 999,
-        }));
     }
 
     _stylePasswordSides(tint) {
@@ -376,19 +361,20 @@ export class PromptStyling {
         width = Math.round(Math.max(minWidth, Math.min(width, maxWidth)));
 
         this._ensurePasswordSides(authPrompt, entry);
-        if (entry)
-            entry._wackPillWidth = width;
         if (authPrompt._wackWidthStyle) {
             authPrompt.set_style(null);
             authPrompt._wackWidthStyle = null;
         }
-        if (entry?._wackColor)
+        const widthChanged = !entry || entry._wackPillWidth !== width;
+        if (entry)
+            entry._wackPillWidth = width;
+        if (widthChanged && entry?._wackColor)
             this._updatePromptEntryStyle(entry);
-        else if (entry && entry._wackWidthOnly !== width) {
+        else if (widthChanged && entry) {
             entry._wackWidthOnly = width;
             entry.set_style(`width: ${width}px !important;`);
         }
-        if (entry?._wackWidthOnly === width || entry?._wackColor) {
+        if (widthChanged) {
             authPrompt.queue_relayout();
             let parent = authPrompt.get_parent?.() ?? null;
             while (parent) {

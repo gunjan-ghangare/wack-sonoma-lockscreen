@@ -735,8 +735,8 @@ assert(psText.includes('wack-prompt-acrylic-blur'), 'promptStyling manages wack-
 assert(!psText.includes("name: 'wack-cancel-acrylic-blur'"), 'promptStyling keeps Cancel button as pure Tonal object without acrylic blur');
 assert(psText.includes('corner_radius: GLASS_CORNER_RADIUS'), 'promptStyling rounds the frosted password card');
 assert(psText.includes('GLASS_CORNER_RADIUS = 999'), 'password field is a pill');
-assert(psText.includes('GLASS_MIN_HEIGHT = 44'), 'password pill min height is 44px');
-assert(psText.includes('GLASS_FONT_PX = 15'), 'password pill font size is 15px');
+assert(psText.includes('GLASS_MIN_HEIGHT = 36'), 'password pill min height is 36px');
+assert(psText.includes('GLASS_FONT_PX = 14'), 'password pill font size is 14px');
 assert(psText.includes('_wackHintButton'), 'password row adds a hint button');
 assert(psText.includes('notify::text'), 'password card resizes from the text actor without reading the secret');
 assert(psText.includes('mode: 1'), 'promptStyling uses background blit mode for prompt chip');
@@ -989,7 +989,8 @@ assert(wackClockText.includes('this._dateBlurEffect.live = boolVal'), 'WackClock
 // Test kawaseBlurEffect ClockGlyphBlurEffect live continuous repaint & framebuffer resolution
 const freshKawaseSrc = Gio.File.new_for_path('src/main/kawaseBlurEffect.js').load_contents(null)[1];
 const freshKawaseText = new TextDecoder().decode(freshKawaseSrc);
-assert(freshKawaseText.includes('if (this._live)\n            this.queue_repaint();'), 'ClockGlyphBlurEffect schedules next frame via queue_repaint when live is true');
+assert(freshKawaseText.includes('LIVE_REFRESH_MS = 100'), 'live blur refreshes on a 100ms timer instead of every paint');
+assert(!freshKawaseText.includes('if (this._live)\n            this.queue_repaint();'), 'paint does not queue another frame while live');
 assert(freshKawaseText.includes('(paintContext && paintContext.get_framebuffer ? paintContext.get_framebuffer() : null)'), 'ClockGlyphBlurEffect resolves framebuffer fallback from paintContext');
 assert(freshKawaseText.includes('const geom = sourceFramebuffer ? captureGeometry(actor, sourceFramebuffer) : null;'), 'ClockGlyphBlurEffect integrates captureGeometry for matrix-accurate sampling');
 assert(freshKawaseText.includes('float bgLuma = dot(blurredColor.rgb, vec3(0.2126, 0.7152, 0.0722));'), 'ClockGlyphBlurEffect calculates dynamic background luminance in shader');
